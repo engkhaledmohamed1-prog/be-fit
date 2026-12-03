@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متابعة الجيم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: مدرب هادي ومنظم، كلام عملي قصير بالمصري.
+IDEA: كارت العضوية ولوحة الجدول في النادي: شريط زمني للزيارة من الإحماء للغطس البارد.
+PICTURE: شريط الجلسة الملون (حديد، كارديو، مسبح، حرارة، برودة) بأبعاد الدقائق الفعلية.
+COLOUR and TYPE: بترولي غامق مسيطر، برتقالي الساونا للتنبيه، أزرق مائي للمسبح؛ Readex Pro للعناوين وIBM Plex Sans Arabic للنص.
+LAYOUT: شريط علوي ثابت فيه الأقسام، كل قسم عمود واحد على الموبايل وعمودين على الشاشة الواسعة.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3f2,#0b1719);--card:light-dark(#ffffff,#122326);--ink:light-dark(#0f2629,#e4efed);--mute:light-dark(#566c6f,#9bb2b0);
+--line:light-dark(#d6e1df,#23393c);--pet:light-dark(#0e5560,#4fb6be);--petd:#0b3c44;--org:light-dark(#d8581f,#f08a52);--aqua:light-dark(#1d8fb0,#5cc4e0);
+--ice:light-dark(#5aa6cf,#9ad2ee);--heat:light-dark(#c2410c,#f2864b);--warm:light-dark(#c99a14,#e6c04f);--ok:light-dark(#1f7a4d,#5fcf93);--bad:light-dark(#b42318,#ff8a80);
+--soft:light-dark(#e3eeec,#183034)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,44px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--petd);color:#eaf6f4;position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);flex-wrap:wrap}
+.brand{font-family:"Readex Pro";font-weight:700;font-size:19px;display:flex;align-items:center;gap:8px;margin-inline-end:auto}
+.brand svg{width:26px;height:26px}
+.top select{background:#123f47;border:1px solid #2a6670;border-radius:10px;padding:8px 10px;min-height:40px;color:#eaf6f4}
+.st{font-size:13px;opacity:.8}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,14px);scrollbar-width:none}
+.tabs a{flex:none;color:#bfe0dc;text-decoration:none;padding:10px 14px;border-bottom:3px solid transparent;font-weight:500;min-height:44px}
+.tabs a.on{color:#fff;border-color:#f08a52}
+main{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.grid.half{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mute{color:var(--mute)}.sm{font-size:14px}
+.btn{background:var(--pet);color:light-dark(#fff,#062226);border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--pet);border:1.5px solid var(--pet)}
+.btn.warn{background:var(--bad);color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.chip.org{background:color-mix(in srgb,var(--org) 18%,transparent)}
+button.chip{border:1px solid var(--line);cursor:pointer;min-height:36px;padding:4px 12px}
+button.chip.on{background:var(--pet);color:light-dark(#fff,#062226);border-color:var(--pet)}
+/* hero */
+.hero{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px}
+.hero .when{color:var(--mute);font-size:15px}
+.daynav{display:flex;gap:8px;align-items:center}
+.daynav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:20px}
+.strip{display:flex;height:58px;border-radius:14px;overflow:hidden;margin:18px 0 10px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.strip i{display:block;height:100%;position:relative}
+.strip i+i{border-inline-start:2px solid var(--card)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend b{width:12px;height:12px;border-radius:4px;display:inline-block}
+.tot{font-family:"Readex Pro";font-size:clamp(34px,6vw,52px);font-weight:700;line-height:1;color:var(--pet)}
+.banner{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px;border:1px solid}
+.banner.g{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.banner.y{border-color:color-mix(in srgb,var(--warm) 50%,transparent);background:color-mix(in srgb,var(--warm) 13%,transparent)}
+.banner.r{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+/* lists */
+.sec{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec .dot{width:14px;height:14px;border-radius:5px;flex:none}
+.lift{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.lift:first-of-type{border-top:0}
+.lift .chk{grid-row:span 2;width:28px;height:28px;margin-top:2px;accent-color:var(--pet)}
+.lift .nm{font-weight:600;background:none;border:0;padding:0;text-align:start;cursor:pointer;color:var(--ink);text-decoration:underline dotted;text-underline-offset:4px}
+.lift .meta{font-size:14px;color:var(--mute)}
+.logs{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.logs input{width:84px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:40px}
+.steps{margin:0;padding-inline-start:22px}.steps li{margin:6px 0}
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.rec:first-child{border-top:0}
+.rec .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.rec .m{white-space:nowrap;font-weight:600;color:var(--mute)}
+.notes li{margin:6px 0}
+/* forms */
+.form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.f label{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+.f input,.f select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:46px;font-size:16px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+legend{font-weight:600;padding:0 6px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:44px;font-weight:400;font-size:15px}
+.checks input{width:18px;height:18px;accent-color:var(--pet)}
+.wide{grid-column:1/-1}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px}
+.stat{background:var(--soft);border-radius:14px;padding:12px 14px}
+.stat .v{font-family:"Readex Pro";font-size:26px;font-weight:700;white-space:nowrap}
+.stat .l{font-size:13px;color:var(--mute)}
+/* food */
+.meal h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:start}
+td.num,th.num{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.daytabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.daytabs button{flex:none}
+/* library */
+.lib{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+details.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0}
+details.ex summary{padding:14px 16px;cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;min-height:44px}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary .ic{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-family:"Readex Pro"}
+details.ex .body{padding:0 16px 16px}
+details.ex h4{margin:12px 0 4px;font-size:15px}
+.search{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;min-height:48px;margin-bottom:10px}
+/* vitals */
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cam{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.cam{grid-template-columns:120px minmax(0,1fr)}}
+.cam video{width:120px;height:120px;border-radius:14px;object-fit:cover;background:#300}
+.bpm{font-family:"Readex Pro";font-size:56px;font-weight:700;line-height:1;color:var(--org)}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--org);width:0}
+.scroll{overflow-x:auto}
+.empty{text-align:center;padding:30px 10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal .card{max-width:420px;width:100%}
+.toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:var(--petd);color:#fff;padding:12px 16px;border-radius:12px;z-index:60;text-align:center}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.hero{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.strip i{animation:grow .7s ease-out both}@keyframes grow{from{transform:scaleX(0);transform-origin:right}to{transform:scaleX(1)}}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="4" height="8" rx="1.5" fill="#f08a52"/><rect x="7" y="9" width="4" height="14" rx="1.5" fill="#eaf6f4"/><rect x="11" y="14.5" width="10" height="3" fill="#eaf6f4"/><rect x="21" y="9" width="4" height="14" rx="1.5" fill="#eaf6f4"/><rect x="25" y="12" width="4" height="8" rx="1.5" fill="#f08a52"/></svg>متابعة الجيم</div>
+    <span class="st" id="st">جاري التحميل…</span>
+    <select id="who" aria-label="الشخص"></select>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#today">اليوم</a><a href="#week">برنامج الأسبوع</a><a href="#food">الأكل</a><a href="#library">شرح التمارين</a><a href="#vitals">المؤشرات الحيوية</a><a href="#profile">الملف الشخصي</a>
+  </nav>
+</header>
+<main id="app"><div class="card empty">جاري تحميل بياناتك…</div></main>
+<div id="layer"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R5=x=>Math.max(5,Math.round(x/5)*5);
+const DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+const jsToIdx=d=>(d+1)%7;
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const nowLocal=()=>{const d=new Date();return dkey(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const weekDate=i=>{const t=new Date();const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+(i-jsToIdx(t.getDay())));return d};
+const fmtD=d=>d.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});
+const COL={warm:'var(--warm)',lift:'var(--pet)',cardio:'var(--org)',pool:'var(--aqua)',heat:'var(--heat)',cold:'var(--ice)',calm:'#7a8f8c'};
+
+/* ============ مكتبة التمارين ============ */
+const GROUPS={chest:'صدر',back:'ظهر',legs:'أرجل',shoulders:'كتف',arms:'ذراع',core:'بطن',cardio:'كارديو',recovery:'استشفاء'};
+const EX={};
+const ex=(id,name,g,muscles,equip,comp,avoid,alt,steps,mist)=>EX[id]={id,name,g,muscles,equip,comp,avoid,alt,steps:steps.split('|'),mist:mist.split('|')};
+ex('bench','ضغط بار مسطح','chest','الصدر، الكتف الأمامي، الترايسبس','بار ودكة',1,['shoulder'],'machine_chest','نام على الدكة والعين تحت البار، والقدمين ثابتين على الأرض.|امسك البار أعرض من الكتفين بشوية، واقفل لوحي الكتف لورا وتحت.|نزّل البار ببطء لمنتصف الصدر في حوالي ثانيتين، والكوع بزاوية حوالي 45° من الجسم.|ادفع لفوق بقوة وانت بتطلع النفس، من غير ما تقفل الكوع بعنف.','فتح الكوع 90° على جنب بيضغط على مفصل الكتف.|خبط البار في الصدر أو رفع الحوض من على الدكة.');
+ex('db_press','ضغط دمبل مسطح','chest','الصدر، الكتف الأمامي، الترايسبس','دمبل ودكة',1,['shoulder'],'machine_chest','اقعد بالدمبلين على فخذك ثم نام وارفعهم فوق الصدر.|نزّل الدمبلين لمستوى الصدر والكوع أوطى من الكتف بسيط.|ادفعهم لفوق مع قرب خفيف بينهم في الآخر.','نزول عميق زيادة بيشد الكتف.|الدمبلين بيتمرجحوا لأن الوزن تقيل.');
+ex('incline_db','ضغط دمبل مائل','chest','الصدر العلوي، الكتف الأمامي','دمبل ودكة مائلة 30°',1,['shoulder'],'machine_chest','اظبط الدكة على 30° تقريباً.|ابدأ بالدمبل فوق الصدر العلوي والكفوف لقدام.|انزل ببطء لحد ما الدمبل يبقى جنب الصدر العلوي، واطلع.','ميل الدكة أكتر من 45° بيحول التمرين لكتف.|رفع الكتفين لفوق ناحية الودن.');
+ex('machine_chest','جهاز ضغط الصدر','chest','الصدر، الترايسبس','جهاز',1,[],'pushup','اظبط الكرسي بحيث المقابض في مستوى منتصف الصدر.|ضهرك ملزوق في المسند ولوحي الكتف لورا.|ادفع لقدام وارجع ببطء من غير ما الوزن يخبط.','الكرسي عالي أو واطي زيادة.|الرجوع بسرعة وترك الوزن يسحبك.');
+ex('pushup','ضغط أرضي','chest','الصدر، الترايسبس، البطن','وزن الجسم',1,['shoulder'],'machine_chest','الكفين تحت الكتفين بشوية، والجسم خط مستقيم من الراس للكعب.|انزل لحد ما الصدر يقرب من الأرض.|اطلع وانت شادد البطن. لو صعب ابدأ والركبة على الأرض أو إيدك على دكة.','الحوض نازل أو طالع لفوق.|نص عدّة من غير مدى كامل.');
+ex('cable_fly','تفتيح كابل','chest','الصدر','جهاز كابل',0,['shoulder'],'machine_chest','اقف في نص الكابل وخطوة لقدام، والكوع مثني ثني خفيف وثابت.|قرب إيديك قدام الصدر كأنك بتحضن شجرة.|ارجع ببطء لحد ما تحس بشد خفيف في الصدر.','فرد الكوع وتحويل الحركة لضغط.|الرجوع لورا زيادة عن اللازم.');
+ex('ohp','ضغط كتف دمبل جالس','shoulders','الكتف الأمامي والجانبي، الترايسبس','دمبل ودكة بمسند',1,['shoulder','back'],'machine_shoulder','اقعد بظهر مسنود والدمبل في مستوى الودن.|ادفع لفوق من غير ما تقوس ضهرك.|انزل ببطء لمستوى الدقن.','تقويس أسفل الضهر لرفع وزن أكبر.|النزول تحت مستوى الودن بكتير.');
+ex('machine_shoulder','جهاز ضغط الكتف','shoulders','الكتف، الترايسبس','جهاز',1,['shoulder'],'lateral','اظبط الكرسي والمقابض في مستوى الكتف.|ادفع لفوق وارجع ببطء.|الضهر ملزوق في المسند طول الوقت.','قفل الكوع بعنف.|رفع الكتفين ناحية الودن.');
+ex('lateral','رفرفة جانبي دمبل','shoulders','الكتف الجانبي','دمبل خفيف',0,[],'machine_shoulder','اقف والدمبل جنبك، وكوعك مثني ثني خفيف.|ارفع لحد مستوى الكتف بس، والكوع يقود الحركة.|انزل ببطء في ثانيتين.','مرجحة الجسم لرفع وزن تقيل.|رفع الإيد أعلى من الكتف.');
+ex('rear_delt','كتف خلفي على الجهاز','shoulders','الكتف الخلفي، أعلى الضهر','جهاز Pec Deck عكسي',0,[],'face_pull','اقعد ووشك ناحية الجهاز والمقابض في مستوى الكتف.|افتح دراعاتك لورا في قوس واسع.|ارجع ببطء.','عصر لوحي الكتف بزيادة بدل الكتف الخلفي.|وزن تقيل مع مدى ناقص.');
+ex('face_pull','فيس بول','shoulders','الكتف الخلفي، صحة مفصل الكتف','كابل بحبل',0,[],'rear_delt','اظبط الكابل في مستوى الوش وامسك الحبل والإبهام لورا.|اسحب ناحية الجبهة وافتح الإيدين للجناب.|اثبت ثانية وارجع ببطء.','سحب لمستوى الصدر بدل الوش.|ميل الجسم لورا.');
+ex('tri_push','ترايسبس كابل','arms','الترايسبس','كابل بحبل أو بار',0,[],'oh_tri','الكوع ملزوق في الجنب وثابت.|ادفع لتحت لحد ما الدراع يتفرد.|ارجع ببطء لحد مستوى الصدر.','حركة الكوع لقدام ولورا.|الميل بالجسم كله على الكابل.');
+ex('oh_tri','ترايسبس خلف الرأس دمبل','arms','الترايسبس (الرأس الطويل)','دمبل',0,['shoulder'],'tri_push','امسك دمبل بالإيدين فوق الراس.|نزّله ورا الراس والكوع لقدام.|افرد الإيدين لفوق.','فتح الكوع للجناب.|تقويس الضهر.');
+ex('lat_pull','سحب أمامي','back','الظهر العريض، البايسبس','جهاز',1,[],'pullup','امسك البار أعرض من الكتفين واقفل الرجلين تحت المسند.|اسحب البار لأعلى الصدر وانت بتفكر إنك بتنزّل الكوع لجيبك.|ارجع ببطء لحد ما الدراع يتفرد.','الميل لورا زيادة ومرجحة الجسم.|السحب ورا الرقبة.');
+ex('pullup','عقلة مساعدة','back','الظهر العريض، البايسبس','جهاز عقلة بمساعدة',1,['shoulder'],'lat_pull','اختار وزن مساعد يخليك تعمل 6–10 عدّات.|اسحب لحد ما الدقن تعدي البار.|انزل ببطء للآخر.','نص مدى.|مرجحة الرجلين.');
+ex('row_cable','سحب أرضي كابل','back','وسط الظهر، العريض، البايسبس','جهاز كابل',1,[],'chest_row','اقعد والضهر مفرود والركبة مثنية بسيط.|اسحب المقبض لبطنك واقفل لوحي الكتف.|ارجع ببطء من غير ما الضهر يتقوس لقدام.','هز الجسم لقدام ولورا.|رفع الكتف للودن.');
+ex('chest_row','تجديف بصدر مسنود','back','وسط الظهر','جهاز أو دكة مائلة ودمبل',1,[],'row_cable','الصدر ملزوق في المسند.|اسحب الكوعين لورا لحد ما يعدوا الجسم.|ارجع ببطء.','رفع الصدر من على المسند.|سحب بالدراع بس.');
+ex('db_row','تجديف دمبل بإيد واحدة','back','العريض، وسط الظهر','دمبل ودكة',1,[],'row_cable','إيد وركبة على الدكة والضهر مفرود.|اسحب الدمبل ناحية الحوض.|انزل ببطء لحد ما الدراع يتفرد.','لف الجسم وانت بتسحب.|تقويس الضهر.');
+ex('barbell_row','تجديف بار','back','الظهر كله، الخلفية','بار',1,['back'],'chest_row','اقف ومِيل لقدام حوالي 45° والضهر مفرود والركبة مثنية بسيط.|اسحب البار لأسفل الصدر.|انزل ببطء.','تقويس الضهر.|الوقوف تدريجياً أثناء المجموعة.');
+ex('curl','بايسبس دمبل','arms','البايسبس','دمبل',0,[],'hammer','اقف والكوع جنب الجسم.|ارفع الدمبل وانت بتلف الكف لفوق.|انزل ببطء للآخر.','مرجحة الضهر.|الكوع بيتحرك لقدام.');
+ex('hammer','هامر','arms','البايسبس والساعد','دمبل',0,[],'curl','الكف ناحية جسمك.|ارفع من غير ما تلف الكف.|انزل ببطء.','سرعة زيادة.|وزن تقيل مع مرجحة.');
+ex('squat','سكوات بار','legs','الفخذ الأمامي، المؤخرة، الضهر','بار وقفص سكوات',1,['knee','back'],'leg_press','البار على أعلى الضهر مش على الرقبة، والقدمين بعرض الكتف.|انزل كأنك قاعد على كرسي والركبة في اتجاه صوابع الرجل.|انزل لحد ما الفخذ يوازي الأرض أو أقل لو مريح.|اطلع بدفع الأرض والصدر مرفوع.','الركبة بتدخل لجوه.|الكعب بيترفع من الأرض.');
+ex('goblet','سكوات جوبلت','legs','الفخذ الأمامي، المؤخرة','دمبل أو كيتل بل',1,['knee'],'hip_thrust','امسك دمبل قدام صدرك.|انزل بين الرجلين والضهر مفرود.|اطلع وانت بتدفع بالكعب.','انحناء الضهر لقدام.|الركبة بتدخل لجوه.');
+ex('leg_press','ليج برس','legs','الفخذ الأمامي، المؤخرة','جهاز',1,[],'hip_thrust','القدمين في نص المنصة بعرض الكتف.|انزل لمدى مريح من غير ما أسفل ضهرك يترفع من المسند.|ادفع من غير ما تقفل الركبة بعنف.','نزول عميق لدرجة إن الحوض يترفع.|قفل الركبة.');
+ex('rdl','رفعة رومانية دمبل','legs','الخلفية، المؤخرة، أسفل الظهر','دمبل',1,['back'],'leg_curl','اقف والدمبل قدام الفخذ والركبة مثنية ثني خفيف.|زق الحوض لورا والدمبل ينزل قريب من الرجل.|انزل لحد ما تحس بشد في الخلفية (عادة نص القصبة).|اطلع بعصر المؤخرة.','تقويس الضهر.|تحويلها لسكوات بثني الركبة زيادة.');
+ex('hip_thrust','هيب ثرست','legs','المؤخرة، الخلفية','بار أو جهاز ودكة',1,[],'glute_bridge','أعلى ضهرك على الدكة والبار على الحوض بمخدة.|ارفع الحوض لحد ما الجسم يبقى مستقيم من الكتف للركبة.|اعصر المؤخرة ثانية وانزل.','تقويس أسفل الضهر فوق.|القدمين بعيد أو قريب زيادة.');
+ex('glute_bridge','جسر الحوض أرضي','legs','المؤخرة','وزن الجسم أو دمبل',0,[],'hip_thrust','نام على ضهرك والركبة مثنية.|ارفع الحوض واعصر المؤخرة.|انزل ببطء.','الدفع بالضهر بدل المؤخرة.|السرعة.');
+ex('lunge','طعن (لانجز)','legs','الفخذ، المؤخرة، التوازن','دمبل',1,['knee'],'hip_thrust','خد خطوة لقدام وانزل لحد ما الركبتين يبقوا قريب من 90°.|الركبة الأمامية فوق القدم.|ادفع بالقدم الأمامية وارجع.','الخطوة قصيرة زيادة.|الجسم مايل لقدام.');
+ex('leg_ext','رفرفة أمامي','legs','الفخذ الأمامي','جهاز',0,['knee'],'glute_bridge','اظبط المسند فوق الكاحل.|افرد الرجل واثبت ثانية فوق.|انزل ببطء.','وزن تقيل يهز الجسم.|سرعة النزول.');
+ex('leg_curl','رفرفة خلفي','legs','الخلفية','جهاز',0,[],'glute_bridge','اظبط المسند فوق الكعب.|اثني الرجل للآخر.|ارجع ببطء.','رفع الحوض من على الجهاز.|نص مدى.');
+ex('calf','سمانة واقف','legs','السمانة','جهاز أو سلّمة',0,[],'leg_press','قف على طرف القدم والكعب نازل.|اطلع على أطراف الصوابع لآخر مدى.|انزل ببطء لتحت مستوى السلمة.','نطّ وسرعة.|مدى قصير.');
+ex('deadlift','ديدلفت','legs','الخلفية كلها، الضهر، المؤخرة','بار',1,['back'],'hip_thrust','البار فوق نص القدم، وامسكه بعرض الكتف.|الضهر مفرود والصدر مرفوع، اشد البار لجسمك.|اطلع بدفع الأرض والبار قريب من رجلك.|انزل بنفس المسار.','تقويس الضهر.|البار بيبعد عن الجسم.');
+ex('plank','بلانك','core','البطن العميقة، ثبات الجذع','وزن الجسم',0,[],'dead_bug','الكوع تحت الكتف والجسم خط مستقيم.|اشد البطن والمؤخرة.|اثبت 20–45 ثانية وانت بتتنفس عادي.','الحوض نازل.|كتم النفس.');
+ex('side_plank','بلانك جانبي','core','الخواصر','وزن الجسم',0,['shoulder'],'pallof','على جنبك والكوع تحت الكتف.|ارفع الحوض لحد ما الجسم يبقى مستقيم.|اثبت 15–30 ثانية لكل جنب.','الحوض نازل لتحت.|الجسم مايل لقدام.');
+ex('dead_bug','ديد باج','core','البطن العميقة','وزن الجسم',0,[],'plank','نام على ضهرك والإيدين لفوق والركبة 90°.|افرد إيد ورجل عكسها ببطء وأسفل ضهرك ملزوق في الأرض.|ارجع وبدّل.','الضهر بيتقوس.|السرعة.');
+ex('cable_crunch','كرانش كابل','core','البطن المستقيمة','كابل بحبل',0,['back'],'dead_bug','اركع قدام الكابل والحبل جنب راسك.|اثني الجذع لتحت بالبطن مش بالدراع.|ارجع ببطء.','السحب بالإيدين.|الجلوس على الكعب.');
+ex('pallof','بالوف برس','core','ثبات الجذع ضد الدوران','كابل',0,[],'plank','اقف جنب الكابل وامسك المقبض عند الصدر.|افرد الإيدين لقدام وقاوم إن الكابل يلفك.|اثبت ثانيتين وارجع.','لف الجسم.|الوقوف قريب زيادة.');
+/* كارديو */
+ex('walk_incline','مشي سريع على مَيَلان','cardio','حرق دهون، صحة القلب، ضغط قليل على المفاصل','تريدميل',0,[],'elliptical','اظبط الميل 6–12% والسرعة 4.5–6 كم/س.|امشي من غير ما تمسك المقابض.|خليك في منطقة النبض المكتوبة. اختبار سهل: تقدر تتكلم بجمل كاملة.','مسك المقابض بيقلل المجهود الحقيقي.|ميل عالي جداً من أول يوم.');
+ex('bike','دراجة ثابتة','cardio','قلب ورئة، حرق بدون صدمات على الركبة','دراجة',0,[],'elliptical','اظبط الكرسي بحيث الركبة مثنية بسيط في أوطى نقطة.|سرعة دوران 80–90 لفة/دقيقة بمقاومة متوسطة.|حافظ على منطقة النبض المكتوبة.','كرسي واطي يتعب الركبة.|مقاومة صفر.');
+ex('elliptical','إليبتكال','cardio','قلب ورئة، الجسم كله، صدمات قليلة','جهاز إليبتكال',0,[],'bike','اقف مستقيم والقدم كلها على الدواسة.|استخدم الإيدين والرجلين.|ارفع المقاومة لحد ما توصل لمنطقة النبض.','الميل على المقابض.|مقاومة خفيفة جداً.');
+ex('rower','جهاز التجديف','cardio','قلب ورئة، ظهر ورجل','جهاز تجديف',0,['back'],'elliptical','الترتيب: رجل ← ضهر ← إيد، والرجوع بالعكس.|الضهر مفرود طول الوقت.|20–26 ضربة في الدقيقة.','السحب بالإيد قبل الرجل.|تقويس الضهر.');
+ex('hiit_bike','HIIT على الدراجة','cardio','لياقة عالية وحرق في وقت قصير','دراجة',0,[],'bike','إحماء 5 دقايق خفيف.|8 جولات: 30 ثانية سريع جداً بمقاومة عالية، بعدها 90 ثانية بطيء.|تهدئة 3 دقايق.|مش أكتر من مرتين في الأسبوع.','تعمله وأنت لسه مبتدئ أو عندك ضغط أو مشاكل قلب.|راحة قصيرة جداً بين الجولات.');
+ex('swim','سباحة','cardio','الجسم كله، قلب ورئة، صفر صدمات على المفاصل','مسبح',0,[],'pool_walk','ابدأ بطول أو اتنين حرة أو صدر بإيقاع مريح.|ارتاح 20–30 ثانية بين كل طولين.|خلي النفس منتظم ومتتكلمش وأنت متقطع النفس.','السرعة من أول دقيقة.|السباحة لوحدك لو عندك صرع أو دوخة.');
+ex('pool_walk','مشي في المسبح','cardio','استشفاء نشط وحركة للمفاصل','مسبح (منطقة ضحلة)',0,[],'swim','امشي في مية لحد الصدر لقدام وللجناب.|ارفع الركبة وحرك الإيدين.|10–20 دقيقة.','مية عميقة زيادة.|الجري بقوة.');
+/* استشفاء */
+ex('sauna','الساونا (حرارة جافة)','recovery','استرخاء، تحسن الدورة الدموية، إحساس أقل بالتيبس','ساونا 70–90°م',0,[],'steam','ادخلها بعد التمرين مش قبله، واشرب مية الأول.|ابدأ بـ 5–8 دقايق في الرف الواطي، والمتمرس 10–15 دقيقة.|اخرج فوراً لو حسيت بدوخة أو صداع أو غثيان.|استحمى بمية فاترة واشرب 400–500 مل مية.','الدخول وانت جعان أو بعد أكل تقيل أو بعد مشروبات منبهة كتير.|النوم جوه الساونا أو الدخول لوحدك لو عندك مشاكل صحية.');
+ex('steam','غرفة البخار','recovery','ترطيب مجرى التنفس، استرخاء للعضلات','حرارة رطبة 40–50°م',0,[],'sauna','8–10 دقايق كفاية لأن الرطوبة بتخلي الحرارة أتقل على الجسم.|اقعد مش نايم وقوم ببطء.|اشرب مية بعدها.','تعمل ساونا وبخار وراء بعض لفترة طويلة.|لو عندك ربو: جرب 5 دقايق الأول وخلي البخاخ معاك.');
+ex('jacuzzi','الجاكوزي الساخن','recovery','استرخاء العضلات والتوتر','حوض 37–40°م',0,[],'pool_walk','10–15 دقيقة كحد أقصى.|خلي القلب فوق مستوى المية لو حاسس بحرارة زيادة.|اطلع ببطء وامسك الدرابزين.','قعدة طويلة تسبب هبوط ضغط ودوخة.|الحامل: ممنوع الجاكوزي الساخن.');
+ex('cold','الغطس البارد / الجاكوزي البارد','recovery','يقلل الإحساس بالألم والتعب، يصحّي ويحسن المزاج','مية 10–15°م',0,[],'pool_walk','ادخل تدريجياً ونفسك بطيء وطويل من الأنف.|المبتدئ 30–60 ثانية، والمتمرس 1–3 دقايق.|اطلع ودفّي نفسك بحركة خفيفة أو دش فاتر.|لو هدفك بناء عضل: خليه في يوم الراحة أو بعد الحديد بـ 6 ساعات على الأقل.','الدخول مرة واحدة والنفس متقطع (صدمة البرد).|لو عندك ضغط عالي أو مشاكل قلب: ممنوع من غير إذن الطبيب.');
+ex('contrast','الحرارة والبرودة بالتبادل','recovery','دورة دموية أفضل وإحساس أقل بالتعب','ساونا/بخار + غطس بارد',0,[],'sauna','حرارة 8–12 دقيقة ← بارد 30 ثانية لـ 3 دقايق ← راحة دقيقتين.|كرر 2–3 جولات.|اختم بالبارد لو عايز تصحصح، أو بالدافي لو عايز تنام.','التنقل السريع لو ضغطك واطي أو عالي.|جولات كتير زيادة.');
+ex('mobility','إطالة وحركة','recovery','مرونة المفاصل وتقليل التيبس','مات',0,[],'pool_walk','دوائر للكتف والحوض 10 مرات لكل اتجاه.|إطالة للخلفية والصدر والفخذ الأمامي 30 ثانية لكل وضع.|تنفس بطيء وما توصلش لألم.','الإطالة الطويلة قبل الحديد التقيل.|الهز بقوة في الإطالة.');
+
+/* ============ قوالب الجلسات ============ */
+const T={
+ fullA:['جسم كامل (أ)',['squat','bench','lat_pull','rdl','ohp','row_cable','plank','curl'],'full'],
+ fullB:['جسم كامل (ب)',['leg_press','incline_db','db_row','hip_thrust','lateral','face_pull','dead_bug','tri_push'],'full'],
+ fullC:['جسم كامل (ج)',['goblet','db_press','pullup','leg_curl','machine_shoulder','chest_row','pallof','hammer'],'full'],
+ push:['دفع: صدر وكتف وترايسبس',['bench','incline_db','ohp','lateral','cable_fly','tri_push','oh_tri'],'upper'],
+ pushB:['دفع (ب): صدر وكتف وترايسبس',['incline_db','db_press','machine_shoulder','lateral','cable_fly','oh_tri','tri_push'],'upper'],
+ pull:['سحب: ظهر وبايسبس',['lat_pull','barbell_row','row_cable','face_pull','rear_delt','curl','hammer'],'upper'],
+ pullB:['سحب (ب): ظهر وبايسبس',['pullup','chest_row','db_row','rear_delt','face_pull','hammer','curl'],'upper'],
+ legs:['أرجل وبطن',['squat','rdl','leg_press','leg_curl','lunge','calf','plank'],'lower'],
+ legsB:['أرجل (ب) وبطن',['hip_thrust','leg_press','goblet','leg_curl','leg_ext','calf','pallof'],'lower'],
+ upperA:['جزء علوي (أ)',['bench','barbell_row','ohp','lat_pull','lateral','curl','tri_push'],'upper'],
+ upperB:['جزء علوي (ب)',['incline_db','row_cable','machine_shoulder','pullup','face_pull','hammer','oh_tri'],'upper'],
+ lowerA:['جزء سفلي (أ)',['squat','rdl','leg_press','leg_curl','calf','plank','cable_crunch'],'lower'],
+ lowerB:['جزء سفلي (ب)',['deadlift','hip_thrust','lunge','leg_ext','leg_curl','calf','dead_bug'],'lower']
+};
+const BEG={squat:'goblet',barbell_row:'chest_row',deadlift:'hip_thrust',bench:'db_press'};
+const GOALS={fat:'خسارة دهون',muscle:'بناء عضل',recomp:'نشف وعضل مع بعض',fit:'لياقة وصحة عامة'};
+const LEVELS={beg:'مبتدئ',mid:'متوسط',adv:'متقدم'};
+
+function scheme(goal,level,comp){
+  let s,r,rest;
+  if(goal==='muscle'){s=comp?4:3;r=comp?'6–10':'10–15';rest=comp?'2 د':'75 ث'}
+  else if(goal==='fat'){s=3;r=comp?'8–12':'12–15';rest=comp?'90 ث':'60 ث'}
+  else if(goal==='recomp'){s=comp?4:3;r=comp?'8–12':'10–15';rest=comp?'90 ث':'60 ث'}
+  else {s=comp?3:2;r='10–15';rest='60 ث'}
+  if(level==='beg')s=Math.max(2,s-1);
+  if(level==='adv'&&comp)s+=0;
+  return {sets:s,reps:r,rest};
+}
+function resolve(id,p,used){
+  const inj=Object.keys(p.inj||{}).filter(k=>p.inj[k]);
+  if(p.level==='beg'&&BEG[id])id=BEG[id];
+  let guard=0;
+  while(guard++<6){
+    const e=EX[id];if(!e)return null;
+    if(e.avoid.some(a=>inj.includes(a))||used.has(id)){id=e.alt;continue}
+    return id;
+  }
+  return null;
+}
+const heartRisk=p=>p.cond.hbp||p.cond.heart;
+
+function hrZones(p){
+  const max=Math.round(208-0.7*p.age);
+  const rest=latest(p,'hr');
+  const k=(a)=>rest?Math.round(rest+a*(max-rest)):Math.round(a*max);
+  return {max,rest,z2:[k(rest?0.6:0.6),k(rest?0.7:0.7)],hi:[k(0.85),k(0.9)],karv:!!rest};
+}
+
+function buildWeek(p,readyFlags){
+  const n=+p.days;
+  const pat={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[n];
+  const split={2:['fullA','fullB'],3:p.level==='beg'?['fullA','fullB','fullC']:['push','pull','legs'],4:['upperA','lowerA','upperB','lowerB'],5:['push','pull','legs','upperA','lowerB'],6:['push','pull','legs','pushB','pullB','legsB']}[n];
+  let hiit=(['fat','fit'].includes(p.goal)&&p.level!=='beg'&&!heartRisk(p)&&!p.cond.preg&&p.fac.cardio)?(n>=4?2:1):0;
+  const week=[];let tcount=0;
+  for(let i=0;i<7;i++){
+    const k=pat.indexOf(i);
+    if(k<0){week.push(restDay(p,i,readyFlags));continue}
+    const key=split[k];const tp=T[key];
+    const useHiit=hiit>0&&tp[2]!=='lower'&&(tcount%2===0);
+    if(useHiit)hiit--;
+    week.push(trainDay(p,i,key,useHiit,readyFlags));tcount++;
+  }
+  return week;
+}
+function trainDay(p,i,key,useHiit,rf){
+  const [title,list,kind]=T[key];
+  const mins=+p.mins;
+  let cardio=null;
+  if(p.fac.cardio){
+    const cm={fat:{45:12,60:15,90:20,120:30},recomp:{45:10,60:12,90:15,120:20},muscle:{45:8,60:10,90:10,120:15},fit:{45:12,60:15,90:20,120:25}}[p.goal][mins]||15;
+    if(useHiit)cardio={id:'hiit_bike',min:Math.min(20,cm+5),hiit:true};
+    else{
+      let id=kind==='lower'?'bike':(p.inj.knee?'elliptical':(i%2?'elliptical':'walk_incline'));
+      if(p.goal==='fit'&&kind!=='lower'&&p.fac.pool&&i%3===2)id='swim';
+      cardio={id,min:cm};
+    }
+  }
+  const recBudget={45:10,60:15,90:25,120:35}[mins]||15;
+  const liftBudget=Math.max(20,mins-8-(cardio?cardio.min:0)-recBudget);
+  const used=new Set();const lifts=[];let setSum=0;
+  for(const id0 of list){
+    const id=resolve(id0,p,used);if(!id)continue;
+    const sc=scheme(p.goal,p.level,EX[id].comp);if(mins<=60)sc.sets=Math.min(sc.sets,3);
+    if(lifts.length>=3&&(setSum+sc.sets)*2.3>liftBudget)break;
+    used.add(id);setSum+=sc.sets;lifts.push({id,...sc});
+  }
+  const warm={min:8,items:kind==='lower'?['5 دقايق دراجة أو مشي خفيف','دوائر للحوض والكاحل + 10 سكوات بوزن الجسم','10 جسر حوض + 10 طعن بدون وزن','مجموعتين إحماء خفاف لأول تمرين']:['5 دقايق إليبتكال أو تجديف خفيف','دوائر للكتف + 15 سحب أستك (Band Pull-apart)','10 ضغط أرضي سهل','مجموعتين إحماء خفاف لأول تمرين']};
+  const recovery=recoveryTrain(p,i,rf,Math.max(10,mins-8-(cardio?cardio.min:0)-Math.round(setSum*2.3)));
+  const liftMin=Math.round(setSum*2.3);
+  return {type:'train',i,key,title,kind,warm,lifts,liftMin,cardio,recovery};
+}
+function heatName(id){return id==='steam'?'البخار':'الساونا'}
+function recoveryTrain(p,i,rf,budget){
+  const f=p.fac,c=p.cond,beg=p.level==='beg',mins=+p.mins,short=mins<=45;
+  const out=[];const hr=heartRisk(p);
+  const heatOk=!c.preg&&!rf.noHeat;const coldOk=!c.preg&&!hr&&!rf.noCold;
+  const sMin=hr||c.lbp?8:beg?8:12;
+  const tool=(f.sauna&&f.steam)?(i%2?'steam':'sauna'):f.sauna?'sauna':f.steam?'steam':null;
+  if(f.pool&&mins>=60)out.push({id:'swim',c:'pool',label:'سباحة تهدئة',detail:'5–10 دقايق بإيقاع هادي لتهدئة النبض.',min:8});
+  if(tool&&heatOk){
+    let tMin=tool==='steam'?Math.min(sMin,10):sMin;if(short||budget<2*(tMin+4))tMin=Math.min(tMin,8);
+    if(coldOk&&f.cold&&p.goal!=='muscle'&&mins>=60&&budget>=2*(tMin+4)-2){
+      const rounds=beg||budget<3*(tMin+4)+5?2:3;
+      out.push({id:'contrast',c:'heat',label:heatName(tool)+' ثم غطس بارد ('+rounds+' جولات)',detail:`كل جولة: ${heatName(tool)} ${tMin} د ← بارد ${beg?'30–60 ث':'1–3 د'} ← راحة دقيقتين. اختم بالبارد.`,min:rounds*(tMin+4)});
+    }else{
+      out.push({id:tool,c:'heat',label:heatName(tool),detail:(hr?'جولة واحدة '+tMin+' د كحد أقصى في الرف الواطي، وبعد موافقة الطبيب.':'جولة '+tMin+' دقيقة.')+(c.lbp?' قوم ببطء واقعد دقيقة قبل ما تقف.':''),min:tMin});
+    }
+  }
+  if(f.jacuzzi&&heatOk&&!short)out.push({id:'jacuzzi',c:'heat',label:'جاكوزي ساخن',detail:hr?'10 د كحد أقصى في مية دافية مش سخنة، والصدر فوق المية.':'10–15 دقيقة على 38–40°م للاسترخاء.',min:10});
+  const tot=()=>out.reduce((a,x)=>a+x.min,0)+5;
+  for(const drop of ['swim','jacuzzi']){if(tot()>budget){const k=out.findIndex(x=>x.id===drop);if(k>=0)out.splice(k,1)}}
+  if(p.goal==='muscle'&&f.cold&&coldOk)out.push({id:'cold',c:'cold',label:'الغطس البارد: مش النهارده',detail:'عشان هدفك بناء عضل، خليه في يوم الراحة أو بعد التمرين بـ 6 ساعات على الأقل.',min:0});
+  if(rf.noHeat&&(f.sauna||f.steam||f.jacuzzi))out.push({id:'sauna',c:'calm',label:'الحرارة متلغية النهارده',detail:'بسبب قراءة الضغط أو النبض النهارده. استحمى بمية فاترة بدل منها.',min:0});
+  out.push({id:'mobility',c:'calm',label:'مية وإطالة',detail:'اشرب 500 مل مية + 5 دقايق إطالة للعضلات اللي اشتغلت.',min:5});
+  return out;
+}
+function restDay(p,i,rf){
+  const f=p.fac,c=p.cond,hr=heartRisk(p),out=[];
+  const heatOk=!c.preg&&!rf.noHeat,coldOk=!c.preg&&!hr&&!rf.noCold;
+  const any=f.pool||f.sauna||f.steam||f.jacuzzi||f.cold;
+  if(i===6||!any){
+    out.push({id:'mobility',c:'calm',label:'راحة كاملة أو مشي خفيف',detail:'30 دقيقة مشي في الهوا + إطالة 10 دقايق. نوم 7–9 ساعات.',min:40});
+    return {type:'rest',i,title:'راحة',recovery:out};
+  }
+  if(f.pool)out.push({id:i%2?'pool_walk':'swim',c:'pool',label:i%2?'مشي في المسبح':'سباحة خفيفة',detail:'20–30 دقيقة بمجهود سهل. تقدر تتكلم وأنت بتعملها.',min:25});
+  out.push({id:'mobility',c:'calm',label:'إطالة وحركة',detail:'10 دقايق للحوض والكتف والخلفية.',min:10});
+  if(f.cold&&coldOk)out.push({id:'cold',c:'cold',label:'غطس بارد',detail:(p.level==='beg'?'جولتين 30–60 ثانية':'2–3 جولات 1–3 دقايق')+' مع دفا بين الجولات.',min:8});
+  const tool=f.steam?'steam':f.sauna?'sauna':null;
+  if(tool&&heatOk)out.push({id:tool,c:'heat',label:heatName(tool)+' خفيف',detail:'جولة واحدة 8–10 دقايق.',min:10});
+  if(f.jacuzzi&&heatOk&&!hr)out.push({id:'jacuzzi',c:'heat',label:'جاكوزي',detail:'10 دقايق للاسترخاء.',min:10});
+  return {type:'rest',i,title:'استشفاء نشط',recovery:out};
+}
+function safetyNotes(p){
+  const c=p.cond,n=[];
+  if(c.preg)n.push('حامل: ممنوع الساونا والبخار والجاكوزي الساخن والغطس البارد. السباحة الخفيفة مفيدة. البرنامج ده لازم يتراجع مع طبيبتك.');
+  if(c.heart)n.push('مشاكل قلب: الحرارة والبرودة بعد موافقة طبيبك بس. اعتمد على مقياس المجهود (تقدر تتكلم) وأوقف فوراً مع ألم صدر أو ضيق نفس أو دوخة.');
+  if(c.hbp)n.push('ضغط عالي: ممنوع الغطس البارد. اتنفس طبيعي وأنت بترفع (من غير كتم نفس)، وابعد عن الأوزان القصوى.');
+  if(c.lbp)n.push('ضغط واطي: قلل وقت الحرارة، واشرب مية كفاية، وقوم ببطء بعد الساونا والجاكوزي.');
+  if(c.diab)n.push('سكر: قيس قبل التمرين. لو أقل من 100 مجم/دل كُل سناك فيه نشويات، ولو أكتر من 250 أجّل التمرين. الحرارة بتسرّع امتصاص الأنسولين، فخلي معاك تمر أو عصير.');
+  if(c.asthma)n.push('ربو: البخاخ معاك دايماً. جرب البخار 5 دقايق الأول، والمية الباردة ممكن تعمل ضيق، فادخلها تدريجي.');
+  if(c.epi)n.push('صرع: ممنوع تكون لوحدك في المسبح أو الجاكوزي أو الساونا. لازم حد معاك.');
+  if(c.meds)n.push('أدوية ضغط أو قلب (زي حاصرات بيتا) بتوطّي النبض، فمناطق النبض مش هتنفع معاك. اعتمد على الإحساس بالمجهود.');
+  if(p.inj.back||p.inj.knee||p.inj.shoulder)n.push('الإصابات اللي اخترتها اتشال بسببها التمارين اللي بتضغط عليها واتحط بديل. أي ألم حاد يعني توقف.');
+  return n;
+}
+
+/* ============ القراءات والجاهزية ============ */
+function latest(p,k,todayOnly){
+  const v=(p.vitals||[]).filter(x=>x[k]!=null&&x[k]!==''&&(!todayOnly||x.t.slice(0,10)===dkey(new Date()))).sort((a,b)=>a.t<b.t?1:-1);
+  return v.length?+v[0][k]:null;
+}
+function readiness(p){
+  const sys=latest(p,'sys',1),dia=latest(p,'dia',1),hr=latest(p,'hr',1),sp=latest(p,'spo2',1),sl=latest(p,'sleep',1),gl=latest(p,'glu',1);
+  const f={noHeat:false,noCold:false,msgs:[],lvl:'g'};
+  const up=l=>{if(l==='r'||(l==='y'&&f.lvl==='g'))f.lvl=l};
+  if(sys!=null&&dia!=null){
+    if(sys>=180||dia>=110){up('r');f.noHeat=f.noCold=true;f.msgs.push(`الضغط ${sys}/${dia} عالي جداً. بلاش تمرين النهارده وكلّم دكتور.`)}
+    else if(sys>=160||dia>=100){up('y');f.noHeat=f.noCold=true;f.msgs.push(`الضغط ${sys}/${dia} عالي: تمرين خفيف بس، ومن غير حرارة ولا برودة.`)}
+    else if(sys>=140||dia>=90){up('y');f.noCold=true;f.msgs.push(`الضغط ${sys}/${dia} أعلى من الطبيعي: ممنوع الغطس البارد النهارده.`)}
+    else if(sys<90||dia<60){up('y');f.msgs.push(`الضغط ${sys}/${dia} واطي: قلل الحرارة، واشرب مية، وقوم ببطء.`)}
+  }
+  if(hr!=null){
+    const base=avgRest(p);
+    if(hr>100){up('y');f.noHeat=true;f.msgs.push(`نبض الراحة ${hr}، أعلى من 100: خلي التمرين خفيف ومن غير ساونا.`)}
+    else if(base&&hr>base+10){up('y');f.msgs.push(`نبض الراحة ${hr}، أعلى من متوسطك (${base}) بأكتر من 10. ممكن تكون مرهق: قلل مجموعة من كل تمرين.`)}
+  }
+  const hv=latest(p,'hrv',1),hb=hrvBase(p);
+  if(hv!=null&&hb&&hv<hb*.75){up('y');f.msgs.push(`الـ HRV النهارده ${hv}، أقل من متوسطك (${Math.round(hb)}) بوضوح: جسمك لسه مرهق. خلي التمرين أخف، أو استبدله بسباحة خفيفة.`)}
+  const rrv=latest(p,'rr',1);if(rrv!=null&&rrv>24){up('y');f.msgs.push(`معدل التنفس وانت مرتاح ${rrv}، أعلى من الطبيعي. لو معاه تعب أو سخونية، ارتاح النهارده.`)}
+  if(sp!=null&&sp<92){up('r');f.noHeat=f.noCold=true;f.msgs.push(`الأكسجين ${sp}%، أقل من 92%. أوقف واطلب استشارة طبية.`)}
+  else if(sp!=null&&sp<95){up('y');f.msgs.push(`الأكسجين ${sp}%: راقب نفسك وماتعملش مجهود عالي.`)}
+  if(sl!=null&&sl<5){up('y');f.msgs.push(`نمت ${sl} ساعات بس: قلل الأوزان 10% والكارديو يبقى سهل.`)}
+  if(gl!=null){if(gl<70){up('r');f.msgs.push(`السكر ${gl}، واطي: كُل نشويات سريعة واستنى 15 دقيقة قبل أي مجهود.`)}else if(gl>250){up('r');f.msgs.push(`السكر ${gl}، عالي: أجّل التمرين.`)}}
+  return f;
+}
+function avgRest(p){
+  const t=dkey(new Date());
+  const v=(p.vitals||[]).filter(x=>x.hr&&x.t.slice(0,10)!==t).slice(-14).map(x=>+x.hr);
+  return v.length>=3?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null;
+}
+
+/* ============ التغذية ============ */
+const FD={egg:['بيض',72,6.3,.4,4.8,'بيضة'],foul:['فول مدمس',110,7.6,19.6,.4],bread:['عيش بلدي / خبز بر',266,9.8,55,2.6],oats:['شوفان',389,16.9,66,6.9],milk:['لبن قليل الدسم',42,3.4,5,1],greek:['زبادي يوناني قليل الدسم',73,10,3.9,2],labneh:['لبنة قليلة الدسم',120,8,4,8],cottage:['جبنة قريش',85,12,3,3],chicken:['صدور دجاج (وزن مطبوخ)',165,31,0,3.6],beef:['لحم بقري صافي (مطبوخ)',217,26,0,12],fish:['سمك أبيض مشوي',128,26,0,2.7],tuna:['تونة بالماء مصفاة',116,26,0,.8],salmon:['سلمون',206,22,0,12],rice:['أرز أبيض مطبوخ',130,2.7,28,.3],brice:['أرز بني مطبوخ',123,2.7,26,1],spot:['بطاطا حلوة مشوية',90,2,21,.1],potato:['بطاطس مسلوقة',87,1.9,20,.1],pasta:['مكرونة مطبوخة',158,5.8,31,.9],lentil:['عدس مطبوخ',116,9,20,.4],chick:['حمص حب مطبوخ',164,8.9,27,2.6],hummus:['حمص بالطحينة',166,7.9,14,9.6],bulgur:['برغل / جريش مطبوخ',83,3.1,19,.2],oil:['زيت زيتون',884,0,0,100],tahini:['طحينة',595,17,21,54],pb:['زبدة فول سوداني',588,25,20,50],almond:['لوز',579,21,22,50],dates:['تمر',282,2.5,75,.4],banana:['موز',89,1.1,23,.3],apple:['تفاح أو فاكهة',52,.3,14,.2],salad:['سلطة خضرا',20,1,4,.2],veg:['خضار مطبوخ/سوتيه',35,2,7,.3],molo:['ملوخية',35,3,5,.5],honey:['عسل',304,.3,82,0]};
+const FIXED=new Set(['salad','veg','molo']);
+const MEALS=[];
+const M=(slot,cu,name,tags,items,how)=>MEALS.push({slot,cu,name,tags:tags?tags.split(' '):[],items,how});
+M('b','eg','فول بالزيت والليمون مع بيض مسلوق','egg gluten',[['foul',200],['egg',2],['bread',80],['oil',10],['salad',150]],'سخّن الفول وضيف زيت زيتون وكمون وليمون. البيض مسلوق جامد.');
+M('b','any','شوفان باللبن والموز','dairy gluten nuts',[['oats',60],['milk',250],['banana',100],['honey',10],['almond',15]],'اطبخ الشوفان في اللبن 3 دقايق وضيف الموز واللوز.');
+M('b','eg','أومليت خضار وجبنة قريش','egg dairy gluten',[['egg',3],['cottage',100],['bread',60],['veg',150],['oil',5]],'أومليت بالطماطم والفلفل والبصل في طاسة تيفال.');
+M('b','gulf','شكشوكة ولبنة','egg dairy gluten',[['egg',3],['veg',200],['oil',10],['bread',70],['labneh',50]],'سوّي الطماطم والفلفل بالبهارات واكسر البيض فوقها.');
+M('b','any','زبادي يوناني بالشوفان والتمر','dairy gluten nuts',[['greek',250],['oats',40],['dates',30],['almond',15]],'اخلط كله في بولة. ممكن تسيبه في التلاجة من بالليل.');
+M('b','gulf','فول بالطحينة وخبز بر','gluten',[['foul',200],['tahini',15],['bread',70],['salad',150]],'فول مدمس بالطحينة والليمون والكمون.');
+M('b','any','تونة بالخضار وخبز أسمر','fish gluten',[['tuna',120],['bread',80],['salad',150],['oil',10]],'تونة مصفاة مع خيار وطماطم وبصل وليمون.');
+M('b','gulf','حمص وبيض مسلوق','egg gluten',[['hummus',120],['egg',2],['bread',70],['salad',100]],'حمص بالطحينة وزيت زيتون وبيض مسلوق جنبه.');
+M('b','any','بطاطا حلوة مع جبنة قريش وفاكهة','dairy',[['spot',200],['cottage',150],['apple',150]],'بطاطا مشوية في الفرن أو الميكرويف وجنبها الجبنة والفاكهة.');
+M('b','any','شوفان بالمية وزبدة الفول السوداني','gluten nuts',[['oats',70],['pb',20],['banana',100]],'اطبخ الشوفان بالمية وضيف زبدة الفول السوداني والموز.');
+M('b','any','دجاج وبطاطس وخضار (فطار بدون حساسية)','meat',[['chicken',120],['potato',200],['salad',150],['oil',10]],'فطار مالح من بواقي الغدا لو عندك حساسية من البيض والألبان والقمح.');
+M('l','gulf','كبسة دجاج','meat',[['rice',200],['chicken',150],['oil',10],['salad',150]],'دجاج متتبل ببهارات الكبسة، والأرز في مرق الدجاج بزيت قليل.');
+M('l','any','صدور دجاج مشوية وأرز بني','meat',[['chicken',150],['brice',180],['veg',200],['oil',10]],'تتبيلة ليمون وثوم وبابريكا، وشوي في الفرن 20 دقيقة.');
+M('l','eg','ملوخية بالفراخ والأرز','meat',[['molo',250],['rice',180],['chicken',130],['oil',5]],'ملوخية بمرق الفراخ وتقلية ثوم بملعقة زيت صغيرة.');
+M('l','eg','سمك مشوي وأرز صيادية','fish',[['fish',200],['rice',180],['salad',150],['oil',10]],'بلطي أو بوري مشوي بالكمون والليمون.');
+M('l','any','لحم صافي وبطاطس وخضار','meat red pricey',[['beef',150],['potato',250],['veg',200],['oil',5]],'لحم مشوي أو مسلوق، والخضار سوتيه.');
+M('l','any','مكرونة بالدجاج والصلصة','meat gluten',[['pasta',200],['chicken',130],['veg',150],['oil',10]],'صلصة طماطم بالثوم والريحان مع قطع دجاج.');
+M('l','eg','كشري صحي','gluten',[['rice',120],['lentil',150],['pasta',60],['chick',50],['veg',150],['oil',10]],'قلل الزيت والبصل المحمر، وكتّر العدس والصلصة.');
+M('l','gulf','هريس بالدجاج','meat gluten',[['bulgur',250],['chicken',120],['oil',5]],'قمح مطحون مطبوخ مع الدجاج لحد ما يتهرس، ورشة قرفة.');
+M('l','any','سلمون وبطاطا حلوة','fish pricey',[['salmon',150],['spot',200],['veg',150]],'سلمون في الفرن 15 دقيقة على 200°م.');
+M('l','eg','خضار باللحمة وأرز','meat red',[['beef',100],['veg',250],['rice',180],['oil',10]],'فاصوليا أو بسلة باللحمة بزيت قليل.');
+M('l','any','برغل بالحمص والخضار وزبادي','gluten dairy',[['bulgur',200],['chick',120],['veg',150],['greek',150],['oil',10]],'برغل مطبوخ مع الحمص والخضار، والزبادي جنبه.');
+M('l','gulf','مجدرة عدس وأرز مع زبادي','dairy',[['lentil',200],['rice',150],['salad',150],['oil',10],['greek',150]],'عدس بني وأرز مع بصل مكرمل بزيت قليل.');
+M('l','eg','تونة وأرز وخضار','fish',[['tuna',150],['rice',200],['veg',150],['oil',10]],'وجبة اقتصادية وسريعة.');
+M('d','any','زبادي يوناني بالخيار','dairy gluten',[['greek',250],['salad',150],['bread',50]],'زبادي بالخيار والنعناع والتوم.');
+M('d','eg','جبنة قريش وسلطة','dairy gluten',[['cottage',200],['salad',150],['bread',60],['oil',5]],'جبنة قريش بالطماطم وزيت الزيتون.');
+M('d','any','سلطة تونة بالحمص','fish gluten',[['tuna',120],['salad',200],['chick',80],['oil',10],['bread',40]],'تونة وحمص وخضار وليمون.');
+M('d','any','دجاج مشوي وبطاطا حلوة','meat',[['chicken',130],['salad',200],['spot',150],['oil',5]],'من نفس تتبيلة الغدا.');
+M('d','eg','بيض مسلوق وفول','egg',[['egg',2],['foul',150],['salad',150],['oil',5]],'عشا مصري خفيف.');
+M('d','gulf','لبنة وبيض وخبز بر','dairy gluten egg',[['labneh',80],['egg',1],['bread',70],['salad',150],['oil',5]],'لبنة بزيت الزيتون والنعناع.');
+M('d','any','شوربة عدس','gluten',[['lentil',300],['bread',50],['oil',5],['salad',100]],'عدس أصفر بالجزر والكمون.');
+M('d','any','سمك مشوي وخضار','fish',[['fish',180],['veg',250],['potato',150],['oil',10]],'سمك في الفرن مع خضار مشوي.');
+M('d','gulf','شاورما دجاج صحية بالحمص','meat gluten',[['chicken',120],['hummus',80],['bread',60],['salad',150]],'دجاج متبل بالشاورما في الفرن، ملفوف في خبز بر.');
+M('d','any','أومليت وجبنة وسلطة','egg dairy',[['egg',3],['cottage',80],['salad',150],['oil',5]],'أومليت سريع.');
+M('d','any','زبادي وفاكهة ومكسرات','dairy nuts',[['greek',200],['apple',150],['almond',15]],'عشا سريع لو مش جعان قوي.');
+
+function targets(p){
+  const w=+p.w,h=+p.h,a=+p.age;
+  const bmi=w/((h/100)**2);
+  const bmr=10*w+6.25*h-5*a+(p.sex==='m'?5:-161);
+  const af={2:1.375,3:1.45,4:1.55,5:1.6,6:1.7}[p.days]||1.5;
+  const tdee=bmr*af;
+  let adj={fat:-.2,muscle:.1,recomp:-.05,fit:0}[p.goal];
+  if(p.cond.preg)adj=0;
+  let kcal=Math.round(tdee*(1+adj)/10)*10;
+  kcal=Math.max(kcal,p.sex==='m'?1500:1200);
+  const refW=bmi>30?25*(h/100)**2:w;
+  const prot=Math.round({fat:2,muscle:1.8,recomp:2,fit:1.4}[p.goal]*refW);
+  const fat=Math.round(kcal*.27/9);
+  const carb=Math.max(50,Math.round((kcal-prot*4-fat*9)/4));
+  const water=Math.round((w*.035+.5)*10)/10;
+  return {bmi,bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,prot,fat,carb,water};
+}
+function mealPool(p,slot){
+  const d=p.diet,al=d.allergy||{};
+  const ok=m=>{
+    if(d.type==='veg'&&(m.tags.includes('meat')||m.tags.includes('fish')))return false;
+    if(d.type==='nored'&&m.tags.includes('red'))return false;
+    if(d.budget==='low'&&m.tags.includes('pricey'))return false;
+    for(const k of ['dairy','egg','gluten','nuts','fish'])if(al[k]&&m.tags.includes(k))return false;
+    return true;
+  };
+  const cu=m=>d.cuisine==='mix'||m.cu==='any'||m.cu===d.cuisine;
+  let pool=MEALS.filter(m=>m.slot===slot&&ok(m)&&cu(m));
+  if(pool.length<2)pool=MEALS.filter(m=>m.slot===slot&&ok(m));
+  if(!pool.length)pool=MEALS.filter(m=>ok(m));
+  return pool;
+}
+function scaleMeal(m,target){
+  let fixK=0,varK=0;
+  for(const [f,g] of m.items){const k=FD[f][5]?FD[f][1]*g:FD[f][1]*g/100;FIXED.has(f)?fixK+=k:varK+=k}
+  const fac=Math.min(2.6,Math.max(.5,(target-fixK)/(varK||1)));
+  let K=0,P=0,C=0,F=0;
+  const rows=m.items.map(([f,g])=>{
+    const d=FD[f];let q,unit;
+    if(d[5]){q=Math.min(6,Math.max(1,Math.round(g*fac)));unit=q+' '+(q>2&&q<11?'بيضات':'بيضة')}
+    else{q=FIXED.has(f)?g:(f==='oil'||f==='honey'||f==='tahini'||f==='pb'||f==='almond'?Math.max(5,Math.round(g*fac/5)*5):R5(g*fac));unit=q+' جم'}
+    const m2=d[5]?q:q/100;
+    K+=d[1]*m2;P+=d[2]*m2;C+=d[3]*m2;F+=d[4]*m2;
+    return {name:d[0],unit};
+  });
+  return {rows,K:Math.round(K),P:Math.round(P),C:Math.round(C),F:Math.round(F)};
+}
+function dayMeals(p,di){
+  const t=targets(p);
+  const split={b:.3,l:.4,d:.3};
+  const times=p.diet.fast==='168'?{b:'12:00 ظهراً',l:'4:00 عصراً',d:'7:30 مساءً'}:{b:'8:00 صباحاً',l:'2:00 ظهراً',d:'8:00 مساءً'};
+  const labels=p.diet.fast==='168'?{b:'الوجبة الأولى (فتح الصيام)',l:'الوجبة التانية',d:'الوجبة الأخيرة'}:{b:'الفطار',l:'الغدا',d:'العشا'};
+  return ['b','l','d'].map((s,k)=>{
+    const pool=mealPool(p,s);
+    const m=pool[(di*(k+2)+k)%pool.length];
+    return {slot:s,label:labels[s],time:times[s],meal:m,sc:scaleMeal(m,t.kcal*split[s])};
+  });
+}
+
+/* ============ التخزين ============ */
+const S={mode:'local',db:null,uid:null,profiles:[],cur:null};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function setSt(t){$('#st').textContent=t}
+const timeout=ms=>new Promise(r=>setTimeout(()=>r('__t'),ms));
+async function initStore(){
+  if(S.mode==='local')S.profiles=LS.get('gym-profiles',[]);
+  S.profiles.forEach(fixProfile);
+  const c=LS.get('gym-cur',null);
+  S.cur=S.profiles.find(x=>x.id===c)||S.profiles[0]||null;
+  setSt(S.mode==='db'?'محفوظ في حسابك':'محفوظ على الجهاز ده');
+}
+function fixProfile(p){p.cond=p.cond||{};p.inj=p.inj||{};p.fac=p.fac||{};p.diet=p.diet||{allergy:{}};p.diet.allergy=p.diet.allergy||{};p.dev=p.dev||{};p.logs=p.logs||{};p.vitals=p.vitals||[]}
+const timers={};let chain=Promise.resolve();
+function save(p){clearTimeout(timers[p.id]);setSt('جاري الحفظ…');timers[p.id]=setTimeout(()=>flush(p),600)}
+function trim(p){
+  const keys=Object.keys(p.logs).sort();while(keys.length>150)delete p.logs[keys.shift()];
+  if(p.vitals.length>500)p.vitals=p.vitals.slice(-500);
+}
+function flush(p){
+  trim(p);
+  if(S.mode==='db'){
+    const data=JSON.parse(JSON.stringify(p));
+    chain=chain.then(()=>S.db.collection('data/users/'+S.uid).doc(p.id).set(data)).then(()=>setSt('محفوظ في حسابك'),e=>{
+      if(e&&e.code==='quota_exceeded')setSt('المساحة امتلأت. امسح قراءات قديمة');
+      else if(e&&e.code==='invalid_argument'){S.mode='local';LS.set('gym-profiles',S.profiles);setSt('محفوظ على الجهاز ده بس (مفيش صلاحية حفظ في الحساب)')}
+      else setSt('تعذّر الحفظ. هنحاول تاني مع أول تعديل');
+    });
+  }else{LS.set('gym-profiles',S.profiles);setSt('محفوظ على الجهاز ده')}
+}
+async function removeProfile(p){
+  S.profiles=S.profiles.filter(x=>x.id!==p.id);
+  if(S.mode==='db'){try{await S.db.collection('data/users/'+S.uid).doc(p.id).delete()}catch(e){}}
+  else LS.set('gym-profiles',S.profiles);
+  S.cur=S.profiles[0]||null;LS.set('gym-cur',S.cur&&S.cur.id);
+}
+
+/* ============ واجهة ============ */
+const app=$('#app');let ros=[];
+let selDay=jsToIdx(new Date().getDay()),foodDay=selDay,libGroup='all',libQ='';
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function modal(html,onOk){
+  const L=$('#layer');L.innerHTML=`<div class="modal"><div class="card">${html}<div class="row" style="margin-top:14px"><button class="btn warn" id="mok">تأكيد</button><button class="btn ghost" id="mno">إلغاء</button></div></div></div>`;
+  $('#mno').onclick=()=>L.innerHTML='';$('#mok').onclick=()=>{L.innerHTML='';onOk()};$('#mok').focus();
+}
+function renderWho(){
+  const s=$('#who');
+  s.innerHTML=S.profiles.map(p=>`<option value="${esc(p.id)}"${S.cur&&p.id===S.cur.id?' selected':''}>${esc(p.name)}</option>`).join('')+'<option value="__new">+ شخص جديد</option>';
+  s.style.display=S.profiles.length?'':'none';
+}
+$('#who').addEventListener('change',e=>{
+  if(e.target.value==='__new'){location.hash='#profile';render('new');return}
+  S.cur=S.profiles.find(x=>x.id===e.target.value);LS.set('gym-cur',S.cur.id);render();
+});
+function route(){return (location.hash||'#today').slice(1)}
+function render(force){
+  ros.forEach(r=>r.disconnect());ros=[];
+  renderWho();
+  let r=route();
+  if(!S.cur||force==='new'){r='profile'}
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r));
+  const v={today:vToday,week:vWeek,food:vFood,library:vLib,vitals:vVitals,profile:vProfile}[r]||vToday;
+  v(force==='new');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>render());
+
+function exName(id){return EX[id]?EX[id].name:id}
+function lastLift(p,id,before){
+  const ks=Object.keys(p.logs).filter(k=>k<before).sort().reverse();
+  for(const k of ks){const l=p.logs[k]?.ex?.[id];if(l&&l.w)return l}
+  return null;
+}
+function stripHTML(d){
+  const segs=d.type==='train'?[['warm','إحماء',d.warm.min],['lift','حديد',d.liftMin],d.cardio?['cardio','كارديو',d.cardio.min]:null]:[];
+  const rs=d.recovery.filter(x=>x.min>0).map(x=>[x.c,x.label,x.min]);
+  const all=[...segs.filter(Boolean),...rs];
+  const tot=all.reduce((a,s)=>a+s[2],0)||1;
+  return {tot,html:`<div class="strip" role="img" aria-label="توزيع وقت الجلسة">${all.map((s,k)=>`<i style="width:${(s[2]/tot*100).toFixed(1)}%;background:${COL[s[0]]};animation-delay:${k*60}ms" title="${esc(s[1])}"></i>`).join('')}</div><div class="legend">${all.map(s=>`<span><b style="background:${COL[s[0]]}"></b>${esc(s[1])} · ${s[2]} د</span>`).join('')}</div>`};
+}
+function dayView(p,d,date,isToday){
+  const rf=readiness(p);
+  const st=stripHTML(d);
+  const dk=dkey(date);
+  const log=p.logs[dk]||{};
+  const z=hrZones(p);
+  let h=`<section class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start">
+    <div><div class="when">${DAYS[d.i]} ${fmtD(date)}${isToday?' · النهارده':''}</div><h1>${esc(d.title)}</h1>
+    <div class="chips" style="margin-top:10px"><span class="chip">${GOALS[p.goal]}</span><span class="chip">${LEVELS[p.level]}</span>${d.cardio&&d.cardio.hiit?'<span class="chip org">يوم HIIT</span>':''}</div></div>
+    <div style="text-align:center"><div class="tot">${st.tot}</div><div class="mute sm">دقيقة</div></div></div>
+    ${st.html}
+    <div class="daynav" style="margin-top:14px"><button id="prev" aria-label="اليوم اللي قبله">→</button><button id="next" aria-label="اليوم اللي بعده">←</button><span class="mute sm">قلّب بين أيام الأسبوع</span></div>
+    ${isToday?(rf.msgs.length?`<div class="banner ${rf.lvl}">${rf.msgs.map(esc).join('<br>')}</div>`:`<div class="banner g">${(p.vitals||[]).some(x=>x.t.slice(0,10)===dkey(new Date()))?'قراءات النهارده كويسة. يلا بينا.':'سجّل نبضك أو ضغطك النهارده من تبويب المؤشرات، والبرنامج هيتعدل لو فيه حاجة محتاجة انتباه.'}</div>`):''}
+  </section><div class="grid two"><div>`;
+  if(d.type==='train'){
+    h+=`<div class="card"><div class="sec"><span class="dot" style="background:${COL.warm}"></span><h2>الإحماء · ${d.warm.min} د</h2></div><ol class="steps">${d.warm.items.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
+    h+=`<div class="card"><div class="sec"><span class="dot" style="background:${COL.lift}"></span><h2>الحديد · حوالي ${d.liftMin} د</h2></div><p class="mute sm" style="margin-top:-4px">اضغط على اسم التمرين عشان تشوف شرحه. سجّل الوزن والعدّات، والمرة الجاية هتلاقي آخر وزن قدامك.</p>`;
+    d.lifts.forEach(l=>{
+      const L=log.ex?.[l.id]||{};const prev=lastLift(p,l.id,dk);
+      h+=`<div class="lift"><input type="checkbox" class="chk" data-ex="${l.id}" ${L.done?'checked':''} aria-label="خلصت ${esc(exName(l.id))}">
+      <div><button class="nm" data-open="${l.id}">${esc(exName(l.id))}</button><div class="meta">${l.sets} مجموعات × ${l.reps} عدّة · راحة ${l.rest}${prev?` · آخر مرة: ${esc(prev.w)} كجم × ${esc(prev.r||'')}`:''}</div></div>
+      <div class="logs"><label>الوزن <input inputmode="decimal" data-w="${l.id}" value="${esc(L.w||'')}" placeholder="كجم"></label><label>العدّات <input inputmode="numeric" data-r="${l.id}" value="${esc(L.r||'')}" placeholder="مثلاً 10"></label></div></div>`;
+    });
+    h+=`<p class="sm mute" style="margin-bottom:0">التدرج: لما تكمّل الحد الأعلى من العدّات في كل المجموعات، زوّد الوزن 2.5–5%.</p></div>`;
+    if(d.cardio){
+      const c=d.cardio;
+      const zone=c.hiit?`الجولات السريعة: نبض ${z.hi[0]}–${z.hi[1]}`:`منطقة النبض: ${z.z2[0]}–${z.z2[1]} نبضة/دقيقة`;
+      h+=`<div class="card"><div class="sec"><span class="dot" style="background:${COL.cardio}"></span><h2>الكارديو · ${c.min} د</h2></div>
+      <div class="lift"><input type="checkbox" class="chk" data-cardio="1" ${log.cardio?'checked':''} aria-label="خلصت الكارديو"><div><button class="nm" data-open="${c.id}">${esc(exName(c.id))}</button><div class="meta">${zone}${p.cond.meds?' · مع أدوية النبض اعتمد على الإحساس: مجهود متوسط تقدر تتكلم فيه':''}</div></div></div>
+      <p class="sm mute" style="margin-bottom:0">بعد الحديد مش قبله، عشان طاقتك تبقى للأوزان.</p></div>`;
+    }
+  }
+  h+=`<div class="card"><div class="sec"><span class="dot" style="background:${COL.pool}"></span><h2>${d.type==='train'?'الاستشفاء بعد التمرين':'برنامج يوم الراحة'}</h2></div><div>`;
+  d.recovery.forEach((r,k)=>{
+    const done=log.rec?.[k];
+    h+=`<div class="rec"><span class="n" style="background:${COL[r.c]}">${k+1}</span><div><button class="nm" style="font-weight:600;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px;color:var(--ink)" data-open="${r.id}">${esc(r.label)}</button><div class="sm mute">${esc(r.detail)}</div></div>
+    <div class="row" style="flex-direction:column;gap:4px">${r.min?`<span class="m">${r.min} د</span>`:''}${r.min?`<input type="checkbox" class="chk" style="width:24px;height:24px;accent-color:var(--pet)" data-rec="${k}" ${done?'checked':''} aria-label="تم">`:''}</div></div>`;
+  });
+  h+=`</div></div></div><div>`;
+  const notes=safetyNotes(p);
+  h+=`<div class="card"><h2 style="margin-bottom:8px">قواعد الأمان</h2><ul class="notes sm">${['الترتيب: إحماء ← حديد ← كارديو ← مسبح ← حرارة/برودة.','ممنوع الساونا أو الجاكوزي بعد أكل تقيل أو وأنت عطشان.','دوخة، ألم صدر، أو ضربات قلب غير منتظمة يعني توقف فوراً.',...notes].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  const t=targets(p);
+  const ms=dayMeals(p,d.i);
+  h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2>أكل اليوم</h2><a href="#food" class="sm" id="toFood" style="color:var(--pet)">التفاصيل والكميات</a></div>
+  <ul class="notes">${ms.map(m=>`<li><b>${m.label}</b> <span class="mute sm">${m.time}</span><br>${esc(m.meal.name)} <span class="mute sm">· ${m.sc.K} سعر · ${m.sc.P} جم بروتين</span></li>`).join('')}</ul>
+  <div class="stats"><div class="stat"><div class="v">${t.kcal}</div><div class="l">سعر حراري هدف</div></div><div class="stat"><div class="v">${t.prot} جم</div><div class="l">بروتين</div></div><div class="stat"><div class="v">${t.water} لتر</div><div class="l">مية${d.type==='train'?' + نص لتر لكل جلسة حرارة':''}</div></div></div></div>`;
+  h+=`</div></div>`;
+  app.innerHTML=h;
+  $('#prev').onclick=()=>{selDay=(d.i+6)%7;render()};
+  $('#next').onclick=()=>{selDay=(d.i+1)%7;render()};
+  $('#toFood').onclick=()=>{foodDay=d.i};
+  const L=()=>p.logs[dk]=p.logs[dk]||{ex:{},rec:{}};
+  app.querySelectorAll('[data-ex]').forEach(c=>c.onchange=()=>{const l=L();l.ex=l.ex||{};(l.ex[c.dataset.ex]=l.ex[c.dataset.ex]||{}).done=c.checked;save(p)});
+  app.querySelectorAll('[data-w],[data-r]').forEach(c=>c.oninput=()=>{const l=L();l.ex=l.ex||{};const id=c.dataset.w||c.dataset.r;const o=l.ex[id]=l.ex[id]||{};o[c.dataset.w?'w':'r']=c.value.trim();save(p)});
+  app.querySelectorAll('[data-rec]').forEach(c=>c.onchange=()=>{const l=L();l.rec=l.rec||{};l.rec[c.dataset.rec]=c.checked;save(p)});
+  app.querySelectorAll('[data-cardio]').forEach(c=>c.onchange=()=>{L().cardio=c.checked;save(p)});
+  bindOpen();
+}
+function bindOpen(){app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showEx(b.dataset.open))}
+function exCard(e,open){
+  const ini=e.name.trim()[0];
+  return `<details class="ex"${open?' open':''} id="ex-${e.id}"><summary><span class="ic" style="background:${e.g==='cardio'?COL.cardio:e.g==='recovery'?COL.pool:COL.lift}">${esc(ini)}</span><span><b>${esc(e.name)}</b><br><span class="sm mute">${GROUPS[e.g]} · ${esc(e.equip)}</span></span></summary>
+  <div class="body"><h4>${e.g==='recovery'||e.g==='cardio'?'الفايدة':'العضلات'}</h4><div class="sm">${esc(e.muscles)}</div>
+  <h4>طريقة الأداء</h4><ol class="steps sm">${e.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+  <h4>${e.g==='recovery'?'تحذيرات':'أخطاء شائعة'}</h4><ul class="steps sm">${e.mist.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+  ${e.alt&&EX[e.alt]?`<p class="sm"><b>البديل:</b> ${esc(EX[e.alt].name)}</p>`:''}${e.avoid.length?`<p class="sm mute">مش مناسب مع إصابة: ${e.avoid.map(a=>({back:'الضهر',knee:'الركبة',shoulder:'الكتف'}[a])).join('، ')}</p>`:''}</div></details>`;
+}
+function showEx(id){
+  const e=EX[id];if(!e)return;
+  const L=$('#layer');
+  L.innerHTML=`<div class="modal" id="mx"><div class="card" style="max-width:560px;max-height:85vh;overflow:auto">${exCard(e,true)}<button class="btn" id="mclose" style="margin-top:12px;width:100%">قفل</button></div></div>`;
+  $('#mclose').onclick=()=>L.innerHTML='';$('#mx').onclick=ev=>{if(ev.target.id==='mx')L.innerHTML=''};$('#mclose').focus();
+}
+function vToday(){const p=S.cur;const w=buildWeek(p,readiness(p));const d=w[selDay];dayView(p,d,weekDate(selDay),selDay===jsToIdx(new Date().getDay()))}
+
+function vWeek(){
+  const p=S.cur;const w=buildWeek(p,{noHeat:false,noCold:false});const ti=jsToIdx(new Date().getDay());
+  let h=`<section class="hero"><div class="when">${esc(p.name)} · ${p.days} أيام في الأسبوع · ${p.mins} دقيقة للزيارة</div><h1>برنامج الأسبوع</h1>
+  <p class="mute" style="margin:8px 0 0">التقسيمة اتعملت حسب عدد أيامك ومستواك وإصاباتك والمرافق المتاحة. اضغط على أي يوم عشان تفتح تفاصيله.</p></section><div class="lib">`;
+  w.forEach(d=>{
+    const st=stripHTML(d);
+    h+=`<button class="card" data-day="${d.i}" style="text-align:start;cursor:pointer;margin:0;${d.i===ti?'border:2px solid var(--org)':''}">
+      <div class="row" style="justify-content:space-between"><b style="font-family:Readex Pro;font-size:18px">${DAYS[d.i]}</b><span class="chip">${d.type==='train'?'تمرين':'راحة'}${d.i===ti?' · النهارده':''}</span></div>
+      <div style="font-weight:600;margin-top:4px">${esc(d.title)}</div>
+      ${st.html.replace('class="strip"','class="strip" style="height:22px;margin:10px 0 8px"')}
+      ${d.type==='train'?`<div class="sm mute" style="margin-top:8px">${d.lifts.map(l=>esc(exName(l.id))).join(' · ')}</div>`:''}
+    </button>`;
+  });
+  h+=`</div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{selDay=+b.dataset.day;location.hash='#today'});
+}
+
+function vFood(){
+  const p=S.cur;const t=targets(p);
+  const ms=dayMeals(p,foodDay);
+  const tot=ms.reduce((a,m)=>({K:a.K+m.sc.K,P:a.P+m.sc.P,C:a.C+m.sc.C,F:a.F+m.sc.F}),{K:0,P:0,C:0,F:0});
+  let h=`<section class="hero"><div class="when">${GOALS[p.goal]} · ${{eg:'أكل مصري',gulf:'أكل خليجي',mix:'متنوع'}[p.diet.cuisine]}${p.diet.fast==='168'?' · صيام متقطع 16:8':''}</div><h1>نظام الأكل</h1>
+  <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">${t.kcal}</div><div class="l">سعر حراري في اليوم</div></div><div class="stat"><div class="v">${t.prot} جم</div><div class="l">بروتين</div></div><div class="stat"><div class="v">${t.carb} جم</div><div class="l">نشويات</div></div><div class="stat"><div class="v">${t.fat} جم</div><div class="l">دهون</div></div><div class="stat"><div class="v">${t.water} لتر</div><div class="l">مية أساسية</div></div></div>
+  <p class="sm mute" style="margin-bottom:0">الحرق الأساسي ${t.bmr} سعر، واحتياجك مع نشاطك حوالي ${t.tdee} سعر.${p.goal==='fat'?' الهدف أقل منه بـ 20% عشان تخس من غير ما العضل يتأثر.':p.goal==='muscle'?' الهدف أعلى منه بـ 10% عشان العضل يبني.':''}${p.cond.preg?' مفيش عجز سعرات للحامل.':''}</p></section>
+  <div class="daytabs">${DAYS.map((n,i)=>`<button class="chip${i===foodDay?' on':''}" data-fd="${i}">${n}</button>`).join('')}</div><div class="grid half">`;
+  ms.forEach(m=>{
+    h+=`<div class="card meal"><h3><span>${m.label}: ${esc(m.meal.name)}</span><span class="mute sm">${m.time}</span></h3>
+    <table style="margin-top:10px"><thead><tr><th>المكون</th><th class="num">الكمية</th></tr></thead><tbody>${m.sc.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${esc(r.unit)}</td></tr>`).join('')}</tbody></table>
+    <p class="sm" style="margin:10px 0 4px">${esc(m.meal.how)}</p>
+    <div class="chips"><span class="chip">${m.sc.K} سعر</span><span class="chip">بروتين ${m.sc.P}</span><span class="chip">نشويات ${m.sc.C}</span><span class="chip">دهون ${m.sc.F}</span></div></div>`;
+  });
+  const gap=t.prot-tot.P;
+  h+=`<div class="card"><h3>إجمالي اليوم</h3><p style="margin:8px 0">${tot.K} سعر من ${t.kcal} · بروتين ${tot.P} من ${t.prot} جم</p>
+  ${gap>15?`<p class="banner y sm">البروتين ناقص حوالي ${gap} جم. ضيف علبة زبادي يوناني (25 جم)${p.diet.allergy.dairy?'':' أو سكوب واي بروتين (24 جم)'}${p.diet.type==='veg'?'':' أو 100 جم صدور دجاج زيادة'}.</p>`:''}
+  <ul class="notes sm"><li>الكميات بالوزن بعد الطبخ. اوزن أول أسبوع لحد ما عينك تتعود.</li><li>قبل التمرين بساعة: موزة أو تمرتين. وبعده خلي فيه وجبة فيها بروتين في خلال ساعتين.</li><li>الخضار والسلطة مفتوحة، والزيت محسوب بالجرام.</li>${p.cond.diab?'<li>السكر: وزّع النشويات بالتساوي ومتسيبش وجبة، ونسّق الكميات مع طبيبك.</li>':''}</ul></div></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{foodDay=+b.dataset.fd;vFood()});
+}
+
+function vLib(){
+  const list=Object.values(EX).filter(e=>(libGroup==='all'||e.g===libGroup)&&(!libQ||(e.name+e.muscles).includes(libQ)));
+  app.innerHTML=`<section class="hero"><h1>شرح التمارين</h1><p class="mute" style="margin:8px 0 14px">${Object.keys(EX).length} تمرين وطريقة استشفاء: طريقة الأداء والأخطاء الشائعة والبديل.</p>
+  <input class="search" id="q" placeholder="ابحث باسم التمرين أو العضلة…" value="${esc(libQ)}">
+  <div class="chips">${[['all','الكل'],...Object.entries(GROUPS)].map(([k,v])=>`<button class="chip${libGroup===k?' on':''}" data-g="${k}">${v}</button>`).join('')}</div></section>
+  <div class="lib" id="libl">${list.map(e=>exCard(e)).join('')||'<div class="card empty">مفيش نتايج.</div>'}</div>`;
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{libGroup=b.dataset.g;vLib()});
+  const q=$('#q');q.oninput=()=>{libQ=q.value.trim();const l=Object.values(EX).filter(e=>(libGroup==='all'||e.g===libGroup)&&(!libQ||(e.name+e.muscles).includes(libQ)));$('#libl').innerHTML=l.map(e=>exCard(e)).join('')||'<div class="card empty">مفيش نتايج.</div>'};
+}
+
+/* ============ المؤشرات الحيوية ============ */
+function chart(el,series,unit){
+  const draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+    const pts=series.flatMap(s=>s.pts);
+    if(pts.length<2){el.innerHTML=`<svg><text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">محتاج قراءتين على الأقل عشان يظهر الرسم</text></svg>`;return}
+    const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+    let x0=Math.min(...xs),x1=Math.max(...xs);if(x1===x0)x1=x0+1;
+    let y0=Math.min(...ys),y1=Math.max(...ys);const padY=(y1-y0)*.15||2;y0-=padY;y1+=padY;
+    const L=40,Rr=12,Tt=12,B=26;
+    const X=x=>Rr+(W-L-Rr)*(x-x0)/(x1-x0),Y=y=>Tt+(H-Tt-B)*(1-(y-y0)/(y1-y0));
+    let s='';
+    for(let k=0;k<=3;k++){const v=y0+(y1-y0)*k/3;s+=`<line x1="${Rr}" x2="${W-L}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${W-L+6}" y="${Y(v)+4}" font-size="12" fill="currentColor" opacity=".7">${Math.round(v)}</text>`}
+    const fd=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)};
+    s+=`<text x="${Rr}" y="${H-6}" font-size="12" fill="currentColor" opacity=".7">${fd(x0)}</text><text x="${W-L}" y="${H-6}" font-size="12" text-anchor="end" fill="currentColor" opacity=".7">${fd(x1)}</text>`;
+    series.forEach(se=>{
+      if(!se.pts.length)return;
+      const d=se.pts.map((p,k)=>(k?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
+      s+=`<path d="${d}" fill="none" stroke="${se.c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      if(W>=520||se.pts.length<30)se.pts.forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="${se.c}"/>`);
+      const lp=se.pts[se.pts.length-1];
+      s+=`<text x="${Math.max(X(lp[0])-4,30)}" y="${Y(lp[1])-8}" font-size="13" font-weight="600" text-anchor="end" fill="${se.c}">${lp[1]}${unit}</text>`;
+    });
+    el.innerHTML=`<svg style="color:var(--ink)">${s}</svg>`;
+  };
+  const ro=new ResizeObserver(draw);ro.observe(el);ros.push(ro);
+}
+function vVitals(){
+  const p=S.cur;const t=targets(p);const z=hrZones(p);
+  const bmiTxt=t.bmi<18.5?'نحافة':t.bmi<25?'طبيعي':t.bmi<30?'زيادة وزن':'سمنة';
+  const dv=p.dev||{};
+  const rh=avgRest(p)||latest(p,'hr');const vo2=rh?Math.round(15.3*z.max/rh):null;
+  const vo2t=vo2==null?'':(vo2<(p.sex==='m'?35:30)?'أقل من المتوسط':vo2<(p.sex==='m'?45:38)?'متوسط':'كويس');
+  const hb=hrvBase(p);const rs=recoveryScore(p);
+  let h=`<section class="hero"><h1>المؤشرات الحيوية</h1>
+  <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">${t.bmi.toFixed(1)}</div><div class="l">مؤشر كتلة الجسم · ${bmiTxt}</div></div><div class="stat"><div class="v">${t.bmr}</div><div class="l">الحرق الأساسي (سعر)</div></div><div class="stat"><div class="v">${z.max}</div><div class="l">أقصى نبض متوقع</div></div><div class="stat"><div class="v">${z.z2[0]}–${z.z2[1]}</div><div class="l">نبض حرق الدهون (المنطقة 2)</div></div><div class="stat"><div class="v">${avgRest(p)??'—'}</div><div class="l">متوسط نبض الراحة</div></div><div class="stat"><div class="v">${vo2??'—'}</div><div class="l">تقدير اللياقة VO₂max${vo2?' · '+vo2t:''}</div></div><div class="stat"><div class="v">${hb?Math.round(hb):'—'}</div><div class="l">متوسط HRV (مللي ث)</div></div><div class="stat"><div class="v" style="color:${rs==null?'inherit':rs>=67?'var(--ok)':rs>=40?'var(--warm)':'var(--bad)'}">${rs??'—'}</div><div class="l">جاهزية النهارده من 100</div></div></div>
+  <p class="sm mute" style="margin-bottom:0">${z.karv?'مناطق النبض محسوبة من نبض الراحة بتاعك (معادلة كارفونين).':'سجّل نبض الراحة الصبح وانت صاحي، والمناطق هتبقى أدق.'} مؤشر الكتلة مش دقيق للي عضله كبير، فراقب نسبة الدهون كمان. تقدير VO₂max من نبض الراحة تقريبي جداً (معادلة Uth)، والجاهزية بتتحسب من HRV ونبض الراحة والنوم مقارنة بمتوسطك.</p></section>
+  <div class="grid half">
+  <div class="card"><h2>القياس بالكاميرا</h2><p class="sm mute">دقته تقريبية: النبض ممكن يفرق ±5–10، والتنفس والـ HRV أقل دقة. مش جهاز طبي.</p>
+   <ol class="steps sm"><li>اضغط "صوّر الفيديو". الموبايل هيفتح الكاميرا الخلفية.</li><li>شغّل الفلاش في وضع الفيديو، وحط طرف صباعك على العدسة والفلاش مع بعض بضغط خفيف.</li><li>صوّر 60 ثانية وانت قاعد وثابت ومن غير ما تتكلم. الأحسن الصبح أول ما تصحى.</li></ol><p class="sm">بيطلعلك: <b>النبض</b>، و<b>معدل التنفس</b>، و<b>تقلب النبض (HRV)</b>، وتنبيه لو النبضات مش منتظمة.</p>
+   <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">صوّر الفيديو أو اختار فيديو<input type="file" id="vid" accept="video/*" capture="environment" hidden></label>
+   <div id="camOut" style="margin-top:14px"></div></div>
+  <div class="card"><h2>عدّ النبض يدوياً</h2><p class="sm mute">أدق من الكاميرا: حط صباعين على جنب الرقبة أو الرسغ، واضغط ابدأ، وعدّ النبضات لحد ما العداد يخلص.</p>
+   <div class="row"><button class="btn ghost" id="cnt">ابدأ 30 ثانية</button><span class="bpm" id="cntT" style="font-size:40px;color:var(--pet)">30</span></div>
+   <div class="f row" style="margin-top:12px"><label for="cntN" style="margin:0">عدد النبضات</label><input id="cntN" inputmode="numeric" style="width:110px"><button class="btn" id="cntS">احسب واحفظ</button></div></div>
+  </div>
+  <div class="card"><h2>اختبار استشفاء القلب</h2><p class="sm mute">مقياس لياقة حقيقي: أول ما تخلص الكارديو قيس نبضك، واقف أو اقعد مرتاح دقيقة، وقيس تاني. تقدر تقيس بالعدّ اليدوي أو بالكاميرا (فيديو 20 ثانية).</p>
+   <div class="form"><div class="f"><label for="hrrA">النبض في آخر الكارديو</label><input id="hrrA" inputmode="numeric"></div><div class="f"><label for="hrrB">النبض بعد دقيقة</label><input id="hrrB" inputmode="numeric"></div><div class="f" style="align-self:end"><button class="btn" id="hrrS" style="width:100%">احسب واحفظ</button></div></div>
+   <p class="sm mute" style="margin-bottom:0">النبض لما ينزل أكتر من 20 في الدقيقة دي ده ممتاز، ومن 12 لـ 20 كويس. لو نزل أقل من 12، اعرضه على طبيب، خصوصاً لو اتكرر.</p></div>
+  <div class="card"><h2>سجّل قراءة</h2><p class="sm mute">املأ اللي عندك بس.${dv.watch?' الساعة الذكية: انقل نبض الراحة والنوم والأكسجين.':''}${dv.bp?' جهاز الضغط: قيس وانت قاعد بعد 5 دقايق راحة.':''}${dv.scale?' ميزان الدهون: نفس الميعاد الصبح قبل الأكل.':''}</p>
+  <form id="vf" class="form">
+   <div class="f"><label for="v_t">الوقت</label><input type="datetime-local" id="v_t" value="${nowLocal()}"></div>
+   <div class="f"><label for="v_hr">نبض الراحة</label><input id="v_hr" inputmode="numeric" placeholder="مثلاً 68"></div>
+   <div class="f"><label for="v_sys">الضغط الانقباضي (العالي)</label><input id="v_sys" inputmode="numeric" placeholder="120"></div>
+   <div class="f"><label for="v_dia">الضغط الانبساطي (الواطي)</label><input id="v_dia" inputmode="numeric" placeholder="80"></div>
+   <div class="f"><label for="v_w">الوزن (كجم)</label><input id="v_w" inputmode="decimal" placeholder="${esc(p.w)}"></div>
+   <div class="f"><label for="v_bf">نسبة الدهون %</label><input id="v_bf" inputmode="decimal"></div>
+   <div class="f"><label for="v_spo2">الأكسجين %</label><input id="v_spo2" inputmode="numeric"></div>
+   <div class="f"><label for="v_sleep">ساعات النوم</label><input id="v_sleep" inputmode="decimal"></div>
+   <div class="f"><label for="v_rr">معدل التنفس</label><input id="v_rr" inputmode="numeric" placeholder="مثلاً 15"></div>
+   <div class="f"><label for="v_hrv">HRV (مللي ث)</label><input id="v_hrv" inputmode="numeric" placeholder="من الساعة"></div>
+   ${p.cond.diab?'<div class="f"><label for="v_glu">السكر (مجم/دل)</label><input id="v_glu" inputmode="numeric"></div>':''}
+   <div class="f" style="align-self:end"><button class="btn" style="width:100%">حفظ القراءة</button></div>
+  </form></div>
+  <div class="grid half">
+   <div class="card"><h3>الوزن</h3><div class="fig" id="c_w"></div></div>
+   <div class="card"><h3>الضغط <span class="sm mute">(<span style="color:var(--heat)">العالي</span> / <span style="color:var(--aqua)">الواطي</span>)</span></h3><div class="fig" id="c_bp"></div></div>
+   <div class="card"><h3>نبض الراحة</h3><div class="fig" id="c_hr"></div></div>
+   <div class="card"><h3>نسبة الدهون</h3><div class="fig" id="c_bf"></div></div>
+   <div class="card"><h3>تقلب النبض HRV</h3><div class="fig" id="c_hrv"></div></div>
+   <div class="card"><h3>معدل التنفس</h3><div class="fig" id="c_rr"></div></div>
+   <div class="card"><h3>استشفاء القلب بعد دقيقة</h3><div class="fig" id="c_hrr"></div></div>
+  </div>
+  <div class="card"><h2>السجل</h2><div class="scroll"><table class="stack"><thead><tr><th>الوقت</th><th class="num">نبض</th><th class="num">ضغط</th><th class="num">وزن</th><th class="num">دهون</th><th class="num">أكسجين</th><th class="num">نوم</th><th class="num">تنفس</th><th class="num">HRV</th><th class="num">استشفاء</th><th></th></tr></thead><tbody id="vt"></tbody></table></div></div>`;
+  app.innerHTML=h;
+  const V=[...p.vitals].sort((a,b)=>a.t<b.t?-1:1);
+  const ser=k=>V.filter(x=>x[k]!=null&&x[k]!=='').map(x=>[new Date(x.t).getTime(),+x[k]]);
+  chart($('#c_w'),[{c:'var(--pet)',pts:ser('w')}],'');
+  chart($('#c_bp'),[{c:'var(--heat)',pts:ser('sys')},{c:'var(--aqua)',pts:ser('dia')}],'');
+  chart($('#c_hr'),[{c:'var(--org)',pts:ser('hr')}],'');
+  chart($('#c_bf'),[{c:'var(--warm)',pts:ser('bf')}],'%');
+  chart($('#c_hrv'),[{c:'var(--ok)',pts:ser('hrv')}],'');
+  chart($('#c_rr'),[{c:'var(--aqua)',pts:ser('rr')}],'');
+  chart($('#c_hrr'),[{c:'var(--pet)',pts:ser('hrr')}],'');
+  const rows=[...V].reverse().slice(0,40);
+  $('#vt').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.t.replace('T',' '))}${x.src==='cam'?' <span class="chip">كاميرا</span>':''}</td><td class="num">${esc(x.hr??'')}</td><td class="num">${x.sys?esc(x.sys)+'/'+esc(x.dia??''):''}</td><td class="num">${esc(x.w??'')}</td><td class="num">${esc(x.bf??'')}</td><td class="num">${esc(x.spo2??'')}</td><td class="num">${esc(x.sleep??'')}</td><td class="num">${esc(x.rr??'')}</td><td class="num">${esc(x.hrv??'')}</td><td class="num">${x.hrr!=null?'−'+esc(x.hrr):''}</td><td><button class="chip" data-del="${esc(x.t)}|${esc(x.id||'')}">مسح</button></td></tr>`).join(''):'<tr><td colspan="11" class="mute">لسه مفيش قراءات.</td></tr>';
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const [tt,id]=b.dataset.del.split('|');const i=p.vitals.findIndex(x=>x.t===tt&&(x.id||'')===id);if(i>=0){p.vitals.splice(i,1);save(p);vVitals()}});
+  $('#vf').onsubmit=e=>{
+    e.preventDefault();
+    const o={id:Math.random().toString(36).slice(2,8),t:$('#v_t').value||nowLocal()};let any=false;
+    for(const k of ['hr','sys','dia','w','bf','spo2','sleep','rr','hrv','glu']){const el=$('#v_'+k);if(el&&el.value.trim()!==''){const n=parseFloat(el.value.replace(',','.'));if(!isNaN(n)){o[k]=n;any=true}}}
+    if(!any){toast('اكتب قراءة واحدة على الأقل');return}
+    if((o.sys&&!o.dia)||(!o.sys&&o.dia)){toast('اكتب رقمين الضغط مع بعض');return}
+    p.vitals.push(o);if(o.w&&o.t.slice(0,10)===dkey(new Date()))p.w=o.w;
+    save(p);toast('اتحفظت القراءة');vVitals();
+  };
+  let tm=null;
+  $('#cnt').onclick=()=>{clearInterval(tm);let s=30;$('#cntT').textContent=s;$('#cnt').textContent='عدّ…';tm=setInterval(()=>{s--;$('#cntT').textContent=s;if(s<=0){clearInterval(tm);$('#cnt').textContent='ابدأ تاني';$('#cntN').focus();toast('خلص الوقت. اكتب العدد')}},1000)};
+  $('#cntS').onclick=()=>{const n=parseInt($('#cntN').value);if(!n||n<15||n>110){toast('اكتب عدد النبضات في 30 ثانية');return}p.vitals.push({id:Math.random().toString(36).slice(2,8),t:nowLocal(),hr:n*2,src:'man'});save(p);toast('نبضك '+n*2+' نبضة/دقيقة واتحفظ');vVitals()};
+  $('#hrrS').onclick=()=>{const a=parseInt($('#hrrA').value),b=parseInt($('#hrrB').value);if(!a||!b||b>=a+5||a<60){toast('اكتب النبضين صح');return}const d=a-b;p.vitals.push({id:Math.random().toString(36).slice(2,8),t:nowLocal(),hrr:d});save(p);toast('نبضك نزل '+d+' في دقيقة: '+(d>20?'ممتاز':d>=12?'كويس':'أقل من المعتاد'));vVitals()};
+  $('#vid').onchange=e=>{const f=e.target.files[0];if(f)measure(f,p);e.target.value=''};
+}
+async function measure(file,p){
+  const out=$('#camOut');
+  out.innerHTML=`<div class="cam"><video id="cv" muted playsinline></video><div><div class="sm">بأحلل الفيديو… خليك على الصفحة.</div><div class="prog" style="margin-top:10px"><i id="cp"></i></div></div></div>`;
+  const v=$('#cv');const url=URL.createObjectURL(file);v.src=url;
+  try{
+    await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej;setTimeout(()=>rej('t'),15000)});
+    const c=document.createElement('canvas');c.width=24;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});
+    const sm=[];const dur=v.duration&&isFinite(v.duration)?v.duration:30;
+    const grab=t=>{x.drawImage(v,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1]}const n=d.length/4;sm.push([t,r/n,g/n]);$('#cp').style.width=Math.min(100,t/dur*100)+'%'};
+    await new Promise((res,rej)=>{
+      v.onended=res;
+      if('requestVideoFrameCallback' in v){const cb=(now,m)=>{grab(m.mediaTime);if(!v.ended)v.requestVideoFrameCallback(cb)};v.requestVideoFrameCallback(cb)}
+      else{let last=-1;const loop=()=>{if(v.ended)return;if(v.currentTime!==last){last=v.currentTime;grab(last)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+      v.play().catch(rej);
+      setTimeout(res,(dur+5)*1000);
+    });
+    const r=analyze(sm);
+    showResult(r,p);
+  }catch(err){out.innerHTML='<p class="banner r sm">ماقدرتش أقرا الفيديو. جرّب تصوّر تاني بالكاميرا الخلفية، أو استخدم العد اليدوي.</p>'}
+  finally{URL.revokeObjectURL(url)}
+}
+function analyze(sm){
+  sm=sm.filter((s,k)=>k===0||s[0]>sm[k-1][0]);
+  if(sm.length<60)return {err:'الفيديو قصير قوي. صوّر 60 ثانية.'};
+  const t0=sm[0][0]+2,t1=sm[sm.length-1][0]-.5;
+  const fs=30,N=Math.floor((t1-t0)*fs);
+  if(N<fs*8)return {err:'الفيديو قصير قوي. صوّر 60 ثانية.'};
+  const meanR=sm.reduce((a,s)=>a+s[1],0)/sm.length,meanG=sm.reduce((a,s)=>a+s[2],0)/sm.length;
+  const finger=meanR>90&&meanR>meanG*1.8;
+  const y=new Array(N);let j=0;
+  for(let i=0;i<N;i++){const t=t0+i/fs;while(j<sm.length-2&&sm[j+1][0]<t)j++;const a=sm[j],b=sm[j+1];const u=(t-a[0])/((b[0]-a[0])||1);y[i]=-(a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,u)))}
+  const ma=(arr,w)=>{const o=new Array(arr.length);let s=0;const q=[];for(let i=0;i<arr.length;i++){s+=arr[i];q.push(arr[i]);if(q.length>w)s-=q.shift();o[i]=s/q.length}return o};
+  const cma=(arr,w)=>{const h=Math.floor(w/2),o=ma(arr,w);return arr.map((_,i)=>o[Math.min(arr.length-1,i+h)])};
+  const norm=a=>{const m=a.reduce((x,v)=>x+v,0)/a.length;const b=a.map(v=>v-m);const s=Math.sqrt(b.reduce((x,v)=>x+v*v,0)/b.length)||1;return b.map(v=>v/s)};
+  const acfPeak=(z,lo,hi)=>{const n=z.length;const A=[];for(let l=lo-1;l<=hi+1;l++){let s=0;for(let i=0;i<n-l;i++)s+=z[i]*z[i+l];A[l]=s/(n-l)}let best=0,bl=0;for(let l=lo;l<=hi;l++){if(A[l]>A[l-1]&&A[l]>=A[l+1]&&A[l]>best){best=A[l];bl=l}}if(!bl)return null;const a=A[bl-1],b=A[bl],c=A[bl+1];const off=(a-c)/(2*(a-2*b+c)||1);return {lag:bl+(Math.abs(off)<1?off:0),r:best}};
+  const tr=cma(y,fs);
+  const z=norm(cma(y.map((v,i)=>v-tr[i]),5));
+  const P=acfPeak(z,Math.floor(fs*60/180),Math.ceil(fs*60/40));
+  if(!P)return {err:'الإشارة ضعيفة. اضغط بصباعك بخفة وغطي العدسة والفلاش كويس.',finger};
+  const bpm1=60*fs/P.lag;
+  /* النبضات واحدة واحدة */
+  const half=Math.max(3,Math.floor(P.lag*.45));const pk=[];
+  for(let i=1;i<N-1;i++){
+    if(z[i]<=0||z[i]<z[i-1]||z[i]<z[i+1])continue;
+    let mx=true;for(let k=Math.max(0,i-half);k<=Math.min(N-1,i+half);k++)if(z[k]>z[i]){mx=false;break}
+    if(!mx)continue;
+    const a=z[i-1],b=z[i],c=z[i+1];const off=(a-c)/(2*(a-2*b+c)||1);
+    const t=(i+(Math.abs(off)<1?off:0))/fs;
+    if(!pk.length||t-pk[pk.length-1]>.25)pk.push(t);
+  }
+  const ibi=[];for(let k=1;k<pk.length;k++)ibi.push((pk[k]-pk[k-1])*1000);
+  const med=ibi.length?[...ibi].sort((a,b)=>a-b)[Math.floor(ibi.length/2)]:0;
+  const ok=ibi.map(v=>v>med*.75&&v<med*1.25);
+  const kept=ibi.filter((v,k)=>ok[k]);
+  const goodFrac=ibi.length?kept.length/ibi.length:0;
+  const bpm2=med?60000/med:0;
+  const agree=Math.abs(bpm1-bpm2)<10;
+  const q=!finger?'ضعيفة':P.r>.45&&agree&&goodFrac>.8?'كويسة':P.r>.25?'متوسطة':'ضعيفة';
+  let rmssd=null,sdnn=null;
+  if(q!=='ضعيفة'&&kept.length>=15){
+    let s=0,n=0;for(let k=1;k<ibi.length;k++)if(ok[k]&&ok[k-1]){s+=(ibi[k]-ibi[k-1])**2;n++}
+    if(n>=12)rmssd=Math.round(Math.sqrt(s/n));
+    const m=kept.reduce((a,b)=>a+b,0)/kept.length;sdnn=Math.round(Math.sqrt(kept.reduce((a,b)=>a+(b-m)**2,0)/kept.length));
+  }
+  const cv=kept.length>5?sdnn/ (kept.reduce((a,b)=>a+b,0)/kept.length):0;
+  const irregular=q==='كويسة'&&ibi.length>=15&&(goodFrac<.8||(sdnn&&cv>.15));
+  /* التنفس: من تموّج خط الإشارة الأساسي ومن تغيّر المسافة بين النبضات */
+  let rr=null,rrQ=null;const dur=N/fs;
+  if(dur>=20){
+    const fsb=5,step=fs/fsb;const base=[];for(let i=0;i<N;i+=step)base.push(tr[Math.floor(i)]);
+    const bl=norm(base.map((v,i,a)=>v-cma(a,fsb*12)[i]));
+    const R1=acfPeak(cma(bl,3),Math.floor(fsb*2),Math.ceil(fsb*10));
+    let R2=null;
+    if(kept.length>=12){const ts=[],vs=[];for(let k=1;k<pk.length;k++)if(ok[k-1]){ts.push(pk[k]);vs.push(ibi[k-1])}
+      const g=[];let jj=0;for(let t=ts[0];t<=ts[ts.length-1];t+=1/fsb){while(jj<ts.length-2&&ts[jj+1]<t)jj++;const u=(t-ts[jj])/((ts[jj+1]-ts[jj])||1);g.push(vs[jj]+(vs[jj+1]-vs[jj])*Math.max(0,Math.min(1,u)))}
+      if(g.length>fsb*20)R2=acfPeak(norm(g),Math.floor(fsb*2),Math.ceil(fsb*10));}
+    const c=[R1,R2].filter(x=>x&&x.r>.2).map(x=>({v:60*fsb/x.lag,r:x.r}));
+    if(c.length===2&&Math.abs(c[0].v-c[1].v)<4){rr=Math.round((c[0].v+c[1].v)/2);rrQ='كويسة'}
+    else if(c.length){const b=c.sort((a,b)=>b.r-a.r)[0];rr=Math.round(b.v);rrQ=b.r>.4?'متوسطة':'ضعيفة'}
+  }
+  return {bpm:Math.round(bpm1),q,wave:z.slice(-fs*8),finger,rmssd,sdnn,rr,rrQ,irregular,dur:Math.round(dur),beats:pk.length};
+}
+function hrvBase(p){const v=(p.vitals||[]).filter(x=>x.hrv&&x.t.slice(0,10)!==dkey(new Date())).slice(-14).map(x=>Math.log(+x.hrv));return v.length>=3?Math.exp(v.reduce((a,b)=>a+b,0)/v.length):null}
+function recoveryScore(p){
+  const h=latest(p,'hrv',1),b=hrvBase(p),hr=latest(p,'hr',1),bh=avgRest(p),sl=latest(p,'sleep',1);
+  if(h==null&&hr==null)return null;
+  let s=70,parts=0;
+  if(h!=null&&b){s+=Math.max(-35,Math.min(25,(Math.log(h)-Math.log(b))*100));parts++}
+  if(hr!=null&&bh){s-=Math.max(-10,Math.min(25,(hr-bh)*2.5));parts++}
+  if(sl!=null){s+=sl>=7?5:sl<6?-(6-sl)*8:0;parts++}
+  if(!parts)return null;
+  return Math.round(Math.max(5,Math.min(100,s)));
+}
+function showResult(r,p){
+  const out=$('#camOut');
+  if(r.err){out.innerHTML=`<p class="banner y sm">${esc(r.err)}${r.finger===false?' مش باين إن الصباع مغطي الكاميرا والفلاش شغال.':''}</p>`;return}
+  const w=r.wave;const mn=Math.min(...w),mx=Math.max(...w);
+  const path=w.map((v,i)=>(i?'L':'M')+(i/(w.length-1)*300).toFixed(1)+' '+(56-(v-mn)/((mx-mn)||1)*52).toFixed(1)).join(' ');
+  const b=hrvBase(p);
+  const hrvTxt=r.rmssd==null?(r.dur<45?'محتاج فيديو 60 ثانية بإشارة كويسة':'الإشارة مش كفاية'):(b?(r.rmssd<b*.75?'أقل من متوسطك بوضوح: جسمك محتاج راحة':r.rmssd>b*1.15?'أعلى من متوسطك: استشفاء كويس':'قريب من متوسطك'):'سجّل 3 قراءات الصبح عشان يتحسبلك متوسط');
+  out.innerHTML=`<div class="row" style="gap:16px"><div><div class="bpm">${r.bpm}</div><div class="sm mute">نبضة/دقيقة</div></div><div style="flex:1;min-width:180px"><svg viewBox="0 0 300 60" preserveAspectRatio="none" style="width:100%;height:60px"><path d="${path}" fill="none" stroke="var(--org)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="sm">جودة الإشارة: <b>${r.q}</b> · ${r.beats} نبضة في ${r.dur} ثانية</div></div></div>
+  <div class="stats" style="margin-top:12px">
+   <div class="stat"><div class="v">${r.rr??'—'}</div><div class="l">معدل التنفس (نفس/دقيقة)${r.rrQ?' · جودة '+r.rrQ:''}</div></div>
+   <div class="stat"><div class="v">${r.rmssd??'—'}${r.rmssd!=null?' <span style="font-size:14px">مللي ث</span>':''}</div><div class="l">تقلب النبض HRV (RMSSD) · ${esc(hrvTxt)}</div></div>
+   <div class="stat"><div class="v">${r.sdnn??'—'}</div><div class="l">SDNN (مللي ث)</div></div></div>
+  ${r.irregular?'<p class="banner y sm">المسافات بين النبضات متفاوتة أكتر من الطبيعي في القياس ده. غالباً السبب حركة أو ضغط صباع متغير. أعد القياس وأنت ثابت. ولو اتكرر في أكتر من قياس، أو حسيت برفرفة في القلب أو دوخة، اعرضه على طبيب. التطبيق مش بيشخّص.</p>':''}
+  ${r.q==='ضعيفة'?'<p class="banner y sm">الإشارة ضعيفة، والأرقام ممكن تكون غلط. أعد التصوير ومتحركش، أو عدّ يدوي.</p>':''}
+  <p class="sm mute">التنفس الطبيعي وقت الراحة 12–20 نفس/دقيقة. الـ HRV بيختلف جداً من شخص للتاني، فالمهم تقارنه بنفسك مش بغيرك، ويتقاس كل يوم الصبح بنفس الطريقة.</p>
+  <div class="row" style="margin-top:10px"><button class="btn" id="camSave">احفظ القراءة</button><button class="btn ghost" id="camHrr">استخدمه في اختبار استشفاء القلب</button></div>`;
+  $('#camSave').onclick=()=>{const o={id:Math.random().toString(36).slice(2,8),t:nowLocal(),hr:r.bpm,src:'cam'};if(r.rr&&r.rrQ!=='ضعيفة')o.rr=r.rr;if(r.rmssd!=null)o.hrv=r.rmssd;p.vitals.push(o);save(p);toast('اتحفظ');vVitals()};
+  $('#camHrr').onclick=()=>{const a=$('#hrrA'),b2=$('#hrrB');const tgt=!a.value?a:b2;tgt.value=r.bpm;tgt.scrollIntoView({block:'center'});toast(tgt===a?'اتحط كنبض نهاية الكارديو':'اتحط كنبض بعد دقيقة')};
+}
+
+/* ============ الملف الشخصي ============ */
+function vProfile(isNew){
+  const p=(!isNew&&S.cur)?S.cur:null;
+  const v=p||{name:'',sex:'m',age:30,h:175,w:80,goal:'fat',level:'beg',days:4,mins:90,cond:{},inj:{},fac:{cardio:1,pool:1,sauna:1,steam:1,jacuzzi:1,cold:1},diet:{cuisine:'eg',type:'all',allergy:{},fast:'no',budget:'mid'},dev:{}};
+  const sel=(id,opts,val)=>`<select id="${id}">${opts.map(([k,t])=>`<option value="${k}"${String(val)===String(k)?' selected':''}>${t}</option>`).join('')}</select>`;
+  const cb=(grp,items,obj)=>`<div class="checks">${items.map(([k,t])=>`<label><input type="checkbox" data-${grp}="${k}"${obj&&obj[k]?' checked':''}>${t}</label>`).join('')}</div>`;
+  let h=`<section class="hero"><h1>${p?'ملف '+esc(p.name):'ملف شخصي جديد'}</h1><p class="mute" style="margin:8px 0 0">${S.profiles.length?'كل شخص له برنامجه وأكله وسجله. ':'أهلاً! املأ بياناتك والبرنامج هيتعمل ليك على طول. '}البيانات محفوظة على المتصفح ده بس، ومحدش غيرك بيشوفها.</p></section>
+  <form id="pf" class="card"><div class="form">
+   <div class="f"><label for="p_name">الاسم</label><input id="p_name" required value="${esc(v.name)}" placeholder="مثلاً: أحمد"></div>
+   <div class="f"><label for="p_sex">النوع</label>${sel('p_sex',[['m','ذكر'],['f','أنثى']],v.sex)}</div>
+   <div class="f"><label for="p_age">السن</label><input id="p_age" type="number" min="14" max="85" required value="${esc(v.age)}"></div>
+   <div class="f"><label for="p_h">الطول (سم)</label><input id="p_h" type="number" min="120" max="230" required value="${esc(v.h)}"></div>
+   <div class="f"><label for="p_w">الوزن (كجم)</label><input id="p_w" type="number" step="0.1" min="35" max="250" required value="${esc(v.w)}"></div>
+   <div class="f"><label for="p_goal">الهدف</label>${sel('p_goal',Object.entries(GOALS),v.goal)}</div>
+   <div class="f"><label for="p_level">المستوى</label>${sel('p_level',[['beg','مبتدئ (أقل من 6 شهور)'],['mid','متوسط (6 شهور لسنتين)'],['adv','متقدم (أكتر من سنتين)']],v.level)}</div>
+   <div class="f"><label for="p_days">أيام الجيم في الأسبوع</label>${sel('p_days',[[2,'يومين'],[3,'3 أيام'],[4,'4 أيام'],[5,'5 أيام'],[6,'6 أيام']],v.days)}</div>
+   <div class="f"><label for="p_mins">مدة الزيارة شاملة المسبح والساونا</label>${sel('p_mins',[[45,'45 دقيقة'],[60,'ساعة'],[90,'ساعة ونص'],[120,'ساعتين']],v.mins)}</div>
+   <fieldset class="wide"><legend>المرافق المتاحة في الجيم</legend>${cb('fac',[['cardio','أجهزة كارديو'],['pool','مسبح'],['sauna','ساونا'],['steam','بخار'],['jacuzzi','جاكوزي ساخن'],['cold','جاكوزي/غطس بارد']],v.fac)}</fieldset>
+   <fieldset class="wide"><legend>حالات صحية (اختياري ومهم للأمان)</legend>${cb('cond',[['hbp','ضغط عالي'],['lbp','ضغط واطي'],['heart','مشاكل قلب'],['diab','سكر'],['asthma','ربو'],['epi','صرع'],['preg','حمل'],['meds','أدوية ضغط/قلب']],v.cond)}</fieldset>
+   <fieldset class="wide"><legend>إصابات (اختياري)</legend>${cb('inj',[['back','أسفل الضهر'],['knee','الركبة'],['shoulder','الكتف']],v.inj)}</fieldset>
+   <div class="f"><label for="p_cu">نوع الأكل</label>${sel('p_cu',[['eg','مصري'],['gulf','خليجي'],['mix','متنوع']],v.diet.cuisine)}</div>
+   <div class="f"><label for="p_dt">النظام</label>${sel('p_dt',[['all','بياكل كل حاجة'],['nored','بدون لحمة حمرا'],['veg','نباتي (بيض وألبان مسموح)']],v.diet.type)}</div>
+   <div class="f"><label for="p_fast">الصيام المتقطع</label>${sel('p_fast',[['no','لا'],['168','16:8 (أكل من 12 لـ 8)']],v.diet.fast)}</div>
+   <div class="f"><label for="p_bud">الميزانية</label>${sel('p_bud',[['mid','عادية'],['low','اقتصادية']],v.diet.budget)}</div>
+   <fieldset class="wide"><legend>حساسية من أكل (اختياري)</legend>${cb('al',[['dairy','ألبان'],['egg','بيض'],['gluten','قمح/جلوتين'],['nuts','مكسرات وفول سوداني'],['fish','سمك']],v.diet.allergy)}</fieldset>
+   <fieldset class="wide"><legend>أجهزة القياس اللي عندك (اختياري)</legend>${cb('dev',[['watch','ساعة ذكية'],['bp','جهاز ضغط'],['scale','ميزان دهون']],v.dev)}</fieldset>
+  </div><p class="sm mute">البرنامج ده إرشادي ومش بديل عن الطبيب. لو عندك حالة صحية، اعرضه على دكتورك الأول.</p>
+  <div class="row"><button class="btn">${p?'حفظ التعديلات':'اعمل البرنامج'}</button>${p?'<button type="button" class="btn ghost" id="newP">+ شخص جديد</button><button type="button" class="btn ghost" id="delP" style="color:var(--bad);border-color:var(--bad)">مسح الملف</button>':(S.profiles.length?'<button type="button" class="btn ghost" id="cancelP">رجوع</button>':'')}</div></form>`;
+  app.innerHTML=h;
+  const get=g=>{const o={};app.querySelectorAll(`[data-${g}]`).forEach(c=>{if(c.checked)o[c.dataset[g]]=1});return o};
+  $('#pf').onsubmit=e=>{
+    e.preventDefault();
+    const o=p||{id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),logs:{},vitals:[],created:nowLocal()};
+    Object.assign(o,{name:$('#p_name').value.trim()||'بدون اسم',sex:$('#p_sex').value,age:+$('#p_age').value,h:+$('#p_h').value,w:+$('#p_w').value,goal:$('#p_goal').value,level:$('#p_level').value,days:+$('#p_days').value,mins:+$('#p_mins').value,fac:get('fac'),cond:get('cond'),inj:get('inj'),dev:get('dev'),diet:{cuisine:$('#p_cu').value,type:$('#p_dt').value,fast:$('#p_fast').value,budget:$('#p_bud').value,allergy:get('al')}});
+    fixProfile(o);
+    if(!p)S.profiles.push(o);
+    S.cur=o;LS.set('gym-cur',o.id);flush(o);
+    toast(p?'اتحفظت التعديلات':'البرنامج جاهز');
+    selDay=jsToIdx(new Date().getDay());
+    if(location.hash==='#today')render();else location.hash='#today';
+  };
+  if($('#newP'))$('#newP').onclick=()=>render('new');
+  if($('#cancelP'))$('#cancelP').onclick=()=>{location.hash='#today';render()};
+  if($('#delP'))$('#delP').onclick=()=>modal(`<h3>مسح ملف ${esc(p.name)}؟</h3><p class="mute">هيتمسح البرنامج وكل السجلات والقراءات، ومفيش رجوع.</p>`,async()=>{await removeProfile(p);toast('اتمسح');location.hash=S.cur?'#today':'#profile';render()});
+}
+
+initStore().then(()=>render());
+}
+</script>
+</body>
+</html>
