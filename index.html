@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>متابعة الجيم</title>
+<meta name="theme-color" content="#0b3c44">
+<meta name="description" content="برنامج جيم وأكل ومتابعة مؤشرات حيوية بالعربي">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Be-Fit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
@@ -125,6 +134,28 @@ details.ex h4{margin:12px 0 4px;font-size:15px}
 .empty{text-align:center;padding:30px 10px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:50;padding:16px}
 .modal .card{max-width:420px;width:100%}
+/* sets + timer */
+.sets{grid-column:1/-1;display:grid;gap:6px;margin-top:6px}
+.set{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;align-items:center;font-size:14px}
+.set .sn{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:13px}
+.set input[type=text]{width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:42px}
+.set .sd{width:44px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;color:var(--mute)}
+.set.done .sd{background:var(--pet);border-color:var(--pet);color:light-dark(#fff,#062226)}
+.set.done .sn{background:var(--pet);color:light-dark(#fff,#062226)}
+.ss{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--org) 20%,transparent);color:var(--org);margin-inline-start:6px;vertical-align:middle}
+.timer{position:fixed;bottom:0;inset-inline:0;background:var(--petd);color:#fff;z-index:40;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+.timer .tt{font-family:"Readex Pro";font-size:34px;font-weight:700;min-width:3.2em;font-variant-numeric:tabular-nums}
+.timer .tl{flex:1;font-size:13px;opacity:.9;line-height:1.35}
+.timer button{background:#123f47;border:1px solid #2a6670;color:#fff;border-radius:10px;min-height:44px;min-width:52px;padding:6px 10px;cursor:pointer;font-weight:600}
+.timer.end{background:var(--org)}
+.timer .tb{position:absolute;top:0;inset-inline-start:0;height:4px;background:#f08a52}
+body.has-timer main{padding-bottom:140px}
+/* progress */
+.bars{display:flex;gap:6px;align-items:flex-end;height:140px;padding-top:10px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute)}
+.bars .b i{display:block;width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:var(--pet);min-height:3px}
+.bars .b i.low{background:var(--warm)}.bars .b i.zero{background:var(--line)}
+.f select.inl{width:auto}
 .toast{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:var(--petd);color:#fff;padding:12px 16px;border-radius:12px;z-index:60;text-align:center}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}.hero{padding:16px}}
 @media(prefers-reduced-motion:no-preference){.strip i{animation:grow .7s ease-out both}@keyframes grow{from{transform:scaleX(0);transform-origin:right}to{transform:scaleX(1)}}}
@@ -138,7 +169,7 @@ details.ex h4{margin:12px 0 4px;font-size:15px}
     <select id="who" aria-label="الشخص"></select>
   </div>
   <nav class="tabs" id="tabs">
-    <a href="#today">اليوم</a><a href="#week">برنامج الأسبوع</a><a href="#food">الأكل</a><a href="#library">شرح التمارين</a><a href="#vitals">المؤشرات الحيوية</a><a href="#profile">الملف الشخصي</a>
+    <a href="#today">اليوم</a><a href="#week">برنامج الأسبوع</a><a href="#progress">التقدم</a><a href="#food">الأكل</a><a href="#library">شرح التمارين</a><a href="#vitals">المؤشرات الحيوية</a><a href="#profile">الملف الشخصي</a>
   </nav>
 </header>
 <main id="app"><div class="card empty">جاري تحميل بياناتك…</div></main>
@@ -234,19 +265,28 @@ const BEG={squat:'goblet',barbell_row:'chest_row',deadlift:'hip_thrust',bench:'d
 const GOALS={fat:'خسارة دهون',muscle:'بناء عضل',recomp:'نشف وعضل مع بعض',fit:'لياقة وصحة عامة'};
 const LEVELS={beg:'مبتدئ',mid:'متوسط',adv:'متقدم'};
 
-function scheme(goal,level,comp){
+/* فئة السن: أقل من 18 أو أكبر من 60 ليهم تعديلات أمان */
+const ageBand=p=>(+p.age<18)?'teen':(+p.age>60)?'senior':'adult';
+function scheme(goal,level,comp,band){
   let s,r,rest;
   if(goal==='muscle'){s=comp?4:3;r=comp?'6–10':'10–15';rest=comp?'2 د':'75 ث'}
   else if(goal==='fat'){s=3;r=comp?'8–12':'12–15';rest=comp?'90 ث':'60 ث'}
   else if(goal==='recomp'){s=comp?4:3;r=comp?'8–12':'10–15';rest=comp?'90 ث':'60 ث'}
   else {s=comp?3:2;r='10–15';rest='60 ث'}
   if(level==='beg')s=Math.max(2,s-1);
-  if(level==='adv'&&comp)s+=0;
+  /* الصغير والكبير: ممنوع الأوزان القصوى، أقل حاجة 8 عدّات، والكبير راحة أطول */
+  if(band==='teen'){if(r==='6–10')r='8–12';s=Math.min(s,3)}
+  if(band==='senior'){if(r==='6–10')r='8–12';s=Math.min(s,3);if(comp&&rest==='90 ث')rest='2 د';if(!comp&&rest==='60 ث')rest='75 ث'}
   return {sets:s,reps:r,rest};
 }
+const restMin=r=>parseFloat(r)*(String(r).includes('ث')?1/60:1);
+const restSec=r=>Math.round(restMin(r)*60);
+/* نوع الحركة عشان نعرف نعمل سوبر سيت بين تمرينين مش بيتعبوا نفس العضلة */
+const PUSH=new Set(['tri_push','oh_tri']),PULLA=new Set(['curl','hammer']);
+const moveClass=id=>{const g=EX[id].g;if(g==='chest'||g==='shoulders'&&!['rear_delt','face_pull'].includes(id)||PUSH.has(id))return 'push';if(g==='back'||PULLA.has(id)||['rear_delt','face_pull'].includes(id))return 'pull';return g};
 function resolve(id,p,used){
   const inj=Object.keys(p.inj||{}).filter(k=>p.inj[k]);
-  if(p.level==='beg'&&BEG[id])id=BEG[id];
+  if((p.level==='beg'||ageBand(p)!=='adult')&&BEG[id])id=BEG[id];
   let guard=0;
   while(guard++<6){
     const e=EX[id];if(!e)return null;
@@ -268,7 +308,7 @@ function buildWeek(p,readyFlags){
   const n=+p.days;
   const pat={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,4,5],6:[0,1,2,3,4,5]}[n];
   const split={2:['fullA','fullB'],3:p.level==='beg'?['fullA','fullB','fullC']:['push','pull','legs'],4:['upperA','lowerA','upperB','lowerB'],5:['push','pull','legs','upperA','lowerB'],6:['push','pull','legs','pushB','pullB','legsB']}[n];
-  let hiit=(['fat','fit'].includes(p.goal)&&p.level!=='beg'&&!heartRisk(p)&&!p.cond.preg&&p.fac.cardio)?(n>=4?2:1):0;
+  let hiit=(['fat','fit'].includes(p.goal)&&p.level!=='beg'&&!heartRisk(p)&&!p.cond.preg&&p.fac.cardio&&(ageBand(p)!=='senior'||p.level==='adv'))?(n>=4?2:1):0;
   const week=[];let tcount=0;
   for(let i=0;i<7;i++){
     const k=pat.indexOf(i);
@@ -284,49 +324,79 @@ function trainDay(p,i,key,useHiit,rf){
   const [title,list,kind]=T[key];
   const mins=+p.mins;
   let cardio=null;
+  const short=mins<=60,band=ageBand(p);
   if(p.fac.cardio){
-    const cm={fat:{45:12,60:15,90:20,120:30},recomp:{45:10,60:12,90:15,120:20},muscle:{45:8,60:10,90:10,120:15},fit:{45:12,60:15,90:20,120:25}}[p.goal][mins]||15;
-    if(useHiit)cardio={id:'hiit_bike',min:Math.min(20,cm+5),hiit:true};
-    else{
+    /* الجلسات القصيرة: كارديو أقصر عشان الحديد ياخد حقه */
+    const cm={fat:{45:10,60:12,90:20,120:30},recomp:{45:8,60:10,90:15,120:20},muscle:{45:0,60:8,90:10,120:15},fit:{45:10,60:12,90:20,120:25}}[p.goal][mins]??15;
+    if(useHiit)cardio={id:'hiit_bike',min:short?10:Math.min(20,cm+5),hiit:true};
+    else if(cm>0){
       let id=kind==='lower'?'bike':(p.inj.knee?'elliptical':(i%2?'elliptical':'walk_incline'));
       if(p.goal==='fit'&&kind!=='lower'&&p.fac.pool&&i%3===2)id='swim';
       cardio={id,min:cm};
     }
   }
-  const recBudget={45:10,60:15,90:25,120:35}[mins]||15;
-  const liftBudget=Math.max(20,mins-8-(cardio?cardio.min:0)-recBudget);
-  const used=new Set();const lifts=[];let setSum=0;
+  const warmMin=short?6:8;
+  const recBudget={45:5,60:10,90:25,120:35}[mins]??15;
+  const liftBudget=Math.max(18,mins-warmMin-(cardio?cardio.min:0)-recBudget);
+  /* حساب الوقت: كل مجموعة = وقت الأداء + الراحة. في الجلسات القصيرة التمارين بتتجمع
+     سوبر سيت (تمرينين لعضلات مختلفة بالتبادل) فالراحة بتتشارك والوقت بيقل للنص تقريباً */
+  const work=c=>c?.8:.6;
+  const single=l=>l.sets*(work(l.comp)+restMin(l.rest));
+  const pairT=(a,b)=>Math.max(a.sets,b.sets)*(work(a.comp)+work(b.comp)+Math.max(restMin(a.rest),restMin(b.rest)));
+  const used=new Set();const cand=[];
   for(const id0 of list){
-    const id=resolve(id0,p,used);if(!id)continue;
-    const sc=scheme(p.goal,p.level,EX[id].comp);if(mins<=60)sc.sets=Math.min(sc.sets,3);
-    if(lifts.length>=3&&(setSum+sc.sets)*2.3>liftBudget)break;
-    used.add(id);setSum+=sc.sets;lifts.push({id,...sc});
+    const id=resolve(id0,p,used);if(!id)continue;used.add(id);
+    const comp=EX[id].comp;const sc=scheme(p.goal,p.level,comp,band);
+    if(short){sc.sets=Math.min(sc.sets,comp?3:2)}
+    cand.push({id,comp,...sc});
   }
-  const warm={min:8,items:kind==='lower'?['5 دقايق دراجة أو مشي خفيف','دوائر للحوض والكاحل + 10 سكوات بوزن الجسم','10 جسر حوض + 10 طعن بدون وزن','مجموعتين إحماء خفاف لأول تمرين']:['5 دقايق إليبتكال أو تجديف خفيف','دوائر للكتف + 15 سحب أستك (Band Pull-apart)','10 ضغط أرضي سهل','مجموعتين إحماء خفاف لأول تمرين']};
-  const recovery=recoveryTrain(p,i,rf,Math.max(10,mins-8-(cardio?cardio.min:0)-Math.round(setSum*2.3)));
-  const liftMin=Math.round(setSum*2.3);
+  const lifts=[];let tm=0;const taken=cand.map(()=>false);
+  for(let k=0;k<cand.length;k++){
+    if(taken[k])continue;const a=cand[k];taken[k]=true;
+    /* ندوّر على أقرب تمرين لعضلة مختلفة نعمله معاه سوبر سيت (في الجلسات الطويلة: تمارين العزل بس) */
+    let j=-1;
+    if(short||!a.comp)for(let m=k+1;m<cand.length;m++){if(!taken[m]&&moveClass(cand[m].id)!==moveClass(a.id)&&(short||!cand[m].comp)){j=m;break}}
+    if(j>=0){
+      const b=cand[j],t=pairT(a,b);
+      if(tm+t<=liftBudget+2||lifts.length<2){taken[j]=true;a.ss=b.id;b.ssWith=a.id;lifts.push(a,b);tm+=t;continue}
+    }
+    const t=single(a);
+    if(tm+t<=liftBudget+1||lifts.length<3){lifts.push(a);tm+=t}
+  }
+  /* ترقيم السوبر سيت: أ1/أ2، ب1/ب2 */
+  const L='أبجدهوز';let g=0;lifts.forEach(l=>{if(l.ss){l.tag=L[g]+'1';const b=lifts.find(x=>x.id===l.ss);b.tag=L[g]+'2';g++}});
+  const warm={min:warmMin,items:kind==='lower'?['5 دقايق دراجة أو مشي خفيف','دوائر للحوض والكاحل + 10 سكوات بوزن الجسم','10 جسر حوض + 10 طعن بدون وزن','مجموعتين إحماء خفاف لأول تمرين']:['5 دقايق إليبتكال أو تجديف خفيف','دوائر للكتف + 15 سحب أستك (Band Pull-apart)','10 ضغط أرضي سهل','مجموعتين إحماء خفاف لأول تمرين']};
+  const liftMin=Math.round(tm);
+  const recovery=recoveryTrain(p,i,rf,Math.max(5,mins-warmMin-(cardio?cardio.min:0)-liftMin));
   return {type:'train',i,key,title,kind,warm,lifts,liftMin,cardio,recovery};
 }
 function heatName(id){return id==='steam'?'البخار':'الساونا'}
 function recoveryTrain(p,i,rf,budget){
-  const f=p.fac,c=p.cond,beg=p.level==='beg',mins=+p.mins,short=mins<=45;
+  const f=p.fac,c=p.cond,band=ageBand(p),beg=p.level==='beg'||band!=='adult',mins=+p.mins,short=mins<=45;
   const out=[];const hr=heartRisk(p);
-  const heatOk=!c.preg&&!rf.noHeat;const coldOk=!c.preg&&!hr&&!rf.noCold;
-  const sMin=hr||c.lbp?8:beg?8:12;
+  const heatOk=!c.preg&&!rf.noHeat;const coldOk=!c.preg&&!hr&&!rf.noCold&&band!=='teen';
+  const sMin=band==='teen'?8:hr||c.lbp?8:beg?(band==='senior'?10:8):12;
   const tool=(f.sauna&&f.steam)?(i%2?'steam':'sauna'):f.sauna?'sauna':f.steam?'steam':null;
   if(f.pool&&mins>=60)out.push({id:'swim',c:'pool',label:'سباحة تهدئة',detail:'5–10 دقايق بإيقاع هادي لتهدئة النبض.',min:8});
   if(tool&&heatOk){
     let tMin=tool==='steam'?Math.min(sMin,10):sMin;if(short||budget<2*(tMin+4))tMin=Math.min(tMin,8);
-    if(coldOk&&f.cold&&p.goal!=='muscle'&&mins>=60&&budget>=2*(tMin+4)-2){
+    if(coldOk&&f.cold&&p.goal!=='muscle'&&band!=='senior'&&mins>=60&&budget>=2*(tMin+4)-2){
       const rounds=beg||budget<3*(tMin+4)+5?2:3;
       out.push({id:'contrast',c:'heat',label:heatName(tool)+' ثم غطس بارد ('+rounds+' جولات)',detail:`كل جولة: ${heatName(tool)} ${tMin} د ← بارد ${beg?'30–60 ث':'1–3 د'} ← راحة دقيقتين. اختم بالبارد.`,min:rounds*(tMin+4)});
     }else{
-      out.push({id:tool,c:'heat',label:heatName(tool),detail:(hr?'جولة واحدة '+tMin+' د كحد أقصى في الرف الواطي، وبعد موافقة الطبيب.':'جولة '+tMin+' دقيقة.')+(c.lbp?' قوم ببطء واقعد دقيقة قبل ما تقف.':''),min:tMin});
+      const ageTxt=band==='teen'?' في الرف الواطي، ومعاك شخص كبير.':band==='senior'?' في الرف الواطي، واشرب مية قبلها وبعدها.':'';
+      out.push({id:tool,c:'heat',label:heatName(tool),detail:(hr?'جولة واحدة '+tMin+' د كحد أقصى في الرف الواطي، وبعد موافقة الطبيب.':'جولة '+tMin+' دقيقة'+(ageTxt||'.'))+(c.lbp?' قوم ببطء واقعد دقيقة قبل ما تقف.':''),min:tMin});
     }
   }
-  if(f.jacuzzi&&heatOk&&!short)out.push({id:'jacuzzi',c:'heat',label:'جاكوزي ساخن',detail:hr?'10 د كحد أقصى في مية دافية مش سخنة، والصدر فوق المية.':'10–15 دقيقة على 38–40°م للاسترخاء.',min:10});
+  if(f.jacuzzi&&heatOk&&!short)out.push({id:'jacuzzi',c:'heat',label:'جاكوزي ساخن',detail:hr||band!=='adult'?'10 د كحد أقصى في مية دافية (38°م مش أكتر)، والصدر فوق المية.':'10–15 دقيقة على 38–40°م للاسترخاء.',min:10});
   const tot=()=>out.reduce((a,x)=>a+x.min,0)+5;
-  for(const drop of ['swim','jacuzzi']){if(tot()>budget){const k=out.findIndex(x=>x.id===drop);if(k>=0)out.splice(k,1)}}
+  let droppedHeat=false;
+  for(const drop of ['swim','jacuzzi','contrast','sauna','steam']){if(tot()>budget){const k=out.findIndex(x=>x.id===drop);if(k>=0){
+    const was=out.splice(k,1)[0];
+    /* لو الحرارة والبرودة بالتبادل مش هتلحق، جولة حرارة واحدة بدلها */
+    if(drop==='contrast'&&tot()+8<=budget){out.splice(k,0,{id:tool,c:'heat',label:heatName(tool),detail:'جولة 8 دقايق. اختم بدش فاتر.',min:8});continue}
+    if(drop!=='swim'&&drop!=='jacuzzi')droppedHeat=true}}}
+  if(droppedHeat)out.push({id:tool,c:'calm',label:heatName(tool)+': لو عندك 10 دقايق زيادة',detail:'وقت الزيارة مش مكفّي النهارده. لو هتطوّل، جولة '+heatName(tool)+' 8 دقايق في الآخر.',min:0});
   if(p.goal==='muscle'&&f.cold&&coldOk)out.push({id:'cold',c:'cold',label:'الغطس البارد: مش النهارده',detail:'عشان هدفك بناء عضل، خليه في يوم الراحة أو بعد التمرين بـ 6 ساعات على الأقل.',min:0});
   if(rf.noHeat&&(f.sauna||f.steam||f.jacuzzi))out.push({id:'sauna',c:'calm',label:'الحرارة متلغية النهارده',detail:'بسبب قراءة الضغط أو النبض النهارده. استحمى بمية فاترة بدل منها.',min:0});
   out.push({id:'mobility',c:'calm',label:'مية وإطالة',detail:'اشرب 500 مل مية + 5 دقايق إطالة للعضلات اللي اشتغلت.',min:5});
@@ -334,7 +404,8 @@ function recoveryTrain(p,i,rf,budget){
 }
 function restDay(p,i,rf){
   const f=p.fac,c=p.cond,hr=heartRisk(p),out=[];
-  const heatOk=!c.preg&&!rf.noHeat,coldOk=!c.preg&&!hr&&!rf.noCold;
+  const band=ageBand(p);
+  const heatOk=!c.preg&&!rf.noHeat,coldOk=!c.preg&&!hr&&!rf.noCold&&band!=='teen';
   const any=f.pool||f.sauna||f.steam||f.jacuzzi||f.cold;
   if(i===6||!any){
     out.push({id:'mobility',c:'calm',label:'راحة كاملة أو مشي خفيف',detail:'30 دقيقة مشي في الهوا + إطالة 10 دقايق. نوم 7–9 ساعات.',min:40});
@@ -342,9 +413,9 @@ function restDay(p,i,rf){
   }
   if(f.pool)out.push({id:i%2?'pool_walk':'swim',c:'pool',label:i%2?'مشي في المسبح':'سباحة خفيفة',detail:'20–30 دقيقة بمجهود سهل. تقدر تتكلم وأنت بتعملها.',min:25});
   out.push({id:'mobility',c:'calm',label:'إطالة وحركة',detail:'10 دقايق للحوض والكتف والخلفية.',min:10});
-  if(f.cold&&coldOk)out.push({id:'cold',c:'cold',label:'غطس بارد',detail:(p.level==='beg'?'جولتين 30–60 ثانية':'2–3 جولات 1–3 دقايق')+' مع دفا بين الجولات.',min:8});
+  if(f.cold&&coldOk)out.push({id:'cold',c:'cold',label:'غطس بارد',detail:band==='senior'?'جولة واحدة 30–60 ثانية في مية مش أبرد من 15°م، وادخل تدريجي. ومعاك حد.':(p.level==='beg'?'جولتين 30–60 ثانية':'2–3 جولات 1–3 دقايق')+' مع دفا بين الجولات.',min:band==='senior'?4:8});
   const tool=f.steam?'steam':f.sauna?'sauna':null;
-  if(tool&&heatOk)out.push({id:tool,c:'heat',label:heatName(tool)+' خفيف',detail:'جولة واحدة 8–10 دقايق.',min:10});
+  if(tool&&heatOk)out.push({id:tool,c:'heat',label:heatName(tool)+' خفيف',detail:band==='teen'?'جولة واحدة 8 دقايق كحد أقصى في الرف الواطي، ومعاك شخص كبير.':'جولة واحدة 8–10 دقايق.',min:band==='teen'?8:10});
   if(f.jacuzzi&&heatOk&&!hr)out.push({id:'jacuzzi',c:'heat',label:'جاكوزي',detail:'10 دقايق للاسترخاء.',min:10});
   return {type:'rest',i,title:'استشفاء نشط',recovery:out};
 }
@@ -358,6 +429,9 @@ function safetyNotes(p){
   if(c.asthma)n.push('ربو: البخاخ معاك دايماً. جرب البخار 5 دقايق الأول، والمية الباردة ممكن تعمل ضيق، فادخلها تدريجي.');
   if(c.epi)n.push('صرع: ممنوع تكون لوحدك في المسبح أو الجاكوزي أو الساونا. لازم حد معاك.');
   if(c.meds)n.push('أدوية ضغط أو قلب (زي حاصرات بيتا) بتوطّي النبض، فمناطق النبض مش هتنفع معاك. اعتمد على الإحساس بالمجهود.');
+  const band=ageBand(p);
+  if(band==='teen')n.push('أقل من 18 سنة: ممنوع الأوزان القصوى (العدّات من 8 وطالع)، والتكنيك أهم من الوزن، ويفضّل مدرب أو حد كبير معاك. الغطس البارد مش في البرنامج، والساونا 8 دقايق بالكتير مع شخص كبير. والأكل من غير حرمان: عجز السعرات خفيف لأن جسمك لسه بيكبر.');
+  if(band==='senior')n.push('أكبر من 60: البار التقيل اتبدل بدمبل وأجهزة، والعدّات من 8 وطالع، والراحة أطول. الحرارة 10 دقايق بالكتير، ومفيش تبديل سريع بين سخن وبارد. الغطس البارد جولة قصيرة بس بعد موافقة الطبيب. ضيف تمارين توازن (الوقوف على رجل واحدة جنب حاجة تسند عليها).');
   if(p.inj.back||p.inj.knee||p.inj.shoulder)n.push('الإصابات اللي اخترتها اتشال بسببها التمارين اللي بتضغط عليها واتحط بديل. أي ألم حاد يعني توقف.');
   return n;
 }
@@ -398,7 +472,7 @@ function avgRest(p){
 }
 
 /* ============ التغذية ============ */
-const FD={egg:['بيض',72,6.3,.4,4.8,'بيضة'],foul:['فول مدمس',110,7.6,19.6,.4],bread:['عيش بلدي / خبز بر',266,9.8,55,2.6],oats:['شوفان',389,16.9,66,6.9],milk:['لبن قليل الدسم',42,3.4,5,1],greek:['زبادي يوناني قليل الدسم',73,10,3.9,2],labneh:['لبنة قليلة الدسم',120,8,4,8],cottage:['جبنة قريش',85,12,3,3],chicken:['صدور دجاج (وزن مطبوخ)',165,31,0,3.6],beef:['لحم بقري صافي (مطبوخ)',217,26,0,12],fish:['سمك أبيض مشوي',128,26,0,2.7],tuna:['تونة بالماء مصفاة',116,26,0,.8],salmon:['سلمون',206,22,0,12],rice:['أرز أبيض مطبوخ',130,2.7,28,.3],brice:['أرز بني مطبوخ',123,2.7,26,1],spot:['بطاطا حلوة مشوية',90,2,21,.1],potato:['بطاطس مسلوقة',87,1.9,20,.1],pasta:['مكرونة مطبوخة',158,5.8,31,.9],lentil:['عدس مطبوخ',116,9,20,.4],chick:['حمص حب مطبوخ',164,8.9,27,2.6],hummus:['حمص بالطحينة',166,7.9,14,9.6],bulgur:['برغل / جريش مطبوخ',83,3.1,19,.2],oil:['زيت زيتون',884,0,0,100],tahini:['طحينة',595,17,21,54],pb:['زبدة فول سوداني',588,25,20,50],almond:['لوز',579,21,22,50],dates:['تمر',282,2.5,75,.4],banana:['موز',89,1.1,23,.3],apple:['تفاح أو فاكهة',52,.3,14,.2],salad:['سلطة خضرا',20,1,4,.2],veg:['خضار مطبوخ/سوتيه',35,2,7,.3],molo:['ملوخية',35,3,5,.5],honey:['عسل',304,.3,82,0]};
+const FD={egg:['بيض',72,6.3,.4,4.8,'بيضة'],foul:['فول مدمس',110,7.6,19.6,.4],bread:['عيش بلدي / خبز بر',266,9.8,55,2.6],oats:['شوفان',389,16.9,66,6.9],milk:['لبن قليل الدسم',42,3.4,5,1],greek:['زبادي يوناني قليل الدسم',73,10,3.9,2],labneh:['لبنة قليلة الدسم',120,8,4,8],cottage:['جبنة قريش',85,12,3,3],chicken:['صدور دجاج (وزن مطبوخ)',165,31,0,3.6],beef:['لحم بقري صافي (مطبوخ)',217,26,0,12],fish:['سمك أبيض مشوي',128,26,0,2.7],tuna:['تونة بالماء مصفاة',116,26,0,.8],salmon:['سلمون',206,22,0,12],rice:['أرز أبيض مطبوخ',130,2.7,28,.3],brice:['أرز بني مطبوخ',123,2.7,26,1],spot:['بطاطا حلوة مشوية',90,2,21,.1],potato:['بطاطس مسلوقة',87,1.9,20,.1],pasta:['مكرونة مطبوخة',158,5.8,31,.9],lentil:['عدس مطبوخ',116,9,20,.4],chick:['حمص حب مطبوخ',164,8.9,27,2.6],hummus:['حمص بالطحينة',166,7.9,14,9.6],bulgur:['برغل / جريش مطبوخ',83,3.1,19,.2],oil:['زيت زيتون',884,0,0,100],tahini:['طحينة',595,17,21,54],pb:['زبدة فول سوداني',588,25,20,50],almond:['لوز',579,21,22,50],dates:['تمر',282,2.5,75,.4],banana:['موز',89,1.1,23,.3],apple:['تفاح أو فاكهة',52,.3,14,.2],salad:['سلطة خضرا',20,1,4,.2],veg:['خضار مطبوخ/سوتيه',35,2,7,.3],molo:['ملوخية',35,3,5,.5],sardine:['سردين معلب مصفى',208,25,0,11.5],shrimp:['جمبري مطبوخ',99,24,.2,.3],honey:['عسل',304,.3,82,0]};
 const FIXED=new Set(['salad','veg','molo']);
 const MEALS=[];
 const M=(slot,cu,name,tags,items,how)=>MEALS.push({slot,cu,name,tags:tags?tags.split(' '):[],items,how});
@@ -437,6 +511,12 @@ M('d','any','سمك مشوي وخضار','fish',[['fish',180],['veg',250],['pota
 M('d','gulf','شاورما دجاج صحية بالحمص','meat gluten',[['chicken',120],['hummus',80],['bread',60],['salad',150]],'دجاج متبل بالشاورما في الفرن، ملفوف في خبز بر.');
 M('d','any','أومليت وجبنة وسلطة','egg dairy',[['egg',3],['cottage',80],['salad',150],['oil',5]],'أومليت سريع.');
 M('d','any','زبادي وفاكهة ومكسرات','dairy nuts',[['greek',200],['apple',150],['almond',15]],'عشا سريع لو مش جعان قوي.');
+M('l','eg','فراخ بالبطاطس في الفرن','meat',[['chicken',150],['potato',250],['salad',150],['oil',10]],'صينية فراخ وبطاطس بالبصل والطماطم والبهارات، وزيت قليل.');
+M('l','any','عدس أصفر بالأرز والسلطة','',[['lentil',220],['rice',150],['salad',150],['oil',5]],'وجبة اقتصادية وبروتين نباتي كويس.');
+M('d','eg','فول بالطحينة وسلطة','gluten',[['foul',200],['tahini',10],['salad',150],['bread',50]],'فول بالطحينة والليمون والكمون.');
+M('d','eg','سردين بالليمون وسلطة','fish gluten',[['sardine',100],['salad',200],['bread',60]],'سردين معلب مصفى بالليمون والكمون. أوميجا 3 بسعر رخيص بدل السلمون.');
+M('l','any','ستيك لحم وبطاطا حلوة','meat red pricey',[['beef',160],['spot',200],['veg',150],['oil',5]],'ستيك مشوي على صاج تقيل 3–4 دقايق لكل جنب.');
+M('d','any','جمبري مشوي وأرز','fish pricey',[['shrimp',180],['rice',150],['salad',150],['oil',10]],'جمبري متتبل بالثوم والليمون على الصاج 3 دقايق.');
 
 function targets(p){
   const w=+p.w,h=+p.h,a=+p.age;
@@ -446,10 +526,14 @@ function targets(p){
   const tdee=bmr*af;
   let adj={fat:-.2,muscle:.1,recomp:-.05,fit:0}[p.goal];
   if(p.cond.preg)adj=0;
+  const band=ageBand(p);
+  if(band==='teen'&&adj<-.1)adj=-.1;
   let kcal=Math.round(tdee*(1+adj)/10)*10;
-  kcal=Math.max(kcal,p.sex==='m'?1500:1200);
+  kcal=Math.max(kcal,band==='teen'?(p.sex==='m'?1900:1600):(p.sex==='m'?1500:1200));
   const refW=bmi>30?25*(h/100)**2:w;
-  const prot=Math.round({fat:2,muscle:1.8,recomp:2,fit:1.4}[p.goal]*refW);
+  let pf={fat:2,muscle:1.8,recomp:2,fit:1.4}[p.goal];
+  if(band==='senior')pf=Math.max(pf,1.4);if(band==='teen')pf=Math.min(pf,1.8);
+  const prot=Math.round(pf*refW);
   const fat=Math.round(kcal*.27/9);
   const carb=Math.max(50,Math.round((kcal-prot*4-fat*9)/4));
   const water=Math.round((w*.035+.5)*10)/10;
@@ -460,7 +544,9 @@ function mealPool(p,slot){
   const ok=m=>{
     if(d.type==='veg'&&(m.tags.includes('meat')||m.tags.includes('fish')))return false;
     if(d.type==='nored'&&m.tags.includes('red'))return false;
-    if(d.budget==='low'&&m.tags.includes('pricey'))return false;
+    /* الأكلات الغالية (سلمون، ستيك، جمبري) للميزانية المرتاحة بس، والاقتصادية كمان من غير لحمة حمرا */
+    if(d.budget!=='high'&&m.tags.includes('pricey'))return false;
+    if(d.budget==='low'&&m.tags.includes('red'))return false;
     for(const k of ['dairy','egg','gluten','nuts','fish'])if(al[k]&&m.tags.includes(k))return false;
     return true;
   };
@@ -485,15 +571,32 @@ function scaleMeal(m,target){
   });
   return {rows,K:Math.round(K),P:Math.round(P),C:Math.round(C),F:Math.round(F)};
 }
-function dayMeals(p,di){
+/* ترتيب الوجبات بيتغير كل أسبوع (خلط ثابت برقم الأسبوع) عشان الأكل مايتكررش */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const weekNo=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2024,0,6))/864e5/7);
+function weekOrder(pool,wk,slot){
+  const r=rng(wk*31+slot.charCodeAt(0));const a=pool.map((_,i)=>i);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+}
+function pickMeal(p,s,di,date){
+  const pool=mealPool(p,s);const wk=weekNo(date);
+  const ord=weekOrder(pool,wk,s);
+  const sw=(p.swaps&&p.swaps[dkey(date)]&&p.swaps[dkey(date)][s])||0;
+  /* التبديل بيجيب وجبة مش مستخدمة في باقي الأسبوع لو ينفع */
+  let pos=di%ord.length;
+  if(sw){const n=ord.length;pos=n>7?7+((di+sw-1)%(n-7)):(di+sw)%n;if(n>7&&n-7===1&&sw%2===0)pos=di%n}
+  return {m:pool[ord[pos]],count:pool.length};
+}
+function dayMeals(p,di,date){
+  date=date||weekDate(di);
   const t=targets(p);
   const split={b:.3,l:.4,d:.3};
   const times=p.diet.fast==='168'?{b:'12:00 ظهراً',l:'4:00 عصراً',d:'7:30 مساءً'}:{b:'8:00 صباحاً',l:'2:00 ظهراً',d:'8:00 مساءً'};
   const labels=p.diet.fast==='168'?{b:'الوجبة الأولى (فتح الصيام)',l:'الوجبة التانية',d:'الوجبة الأخيرة'}:{b:'الفطار',l:'الغدا',d:'العشا'};
   return ['b','l','d'].map((s,k)=>{
-    const pool=mealPool(p,s);
-    const m=pool[(di*(k+2)+k)%pool.length];
-    return {slot:s,label:labels[s],time:times[s],meal:m,sc:scaleMeal(m,t.kcal*split[s])};
+    const {m,count}=pickMeal(p,s,di,date);
+    return {slot:s,label:labels[s],time:times[s],meal:m,count,sc:scaleMeal(m,t.kcal*split[s])};
   });
 }
 
@@ -509,12 +612,13 @@ async function initStore(){
   S.cur=S.profiles.find(x=>x.id===c)||S.profiles[0]||null;
   setSt(S.mode==='db'?'محفوظ في حسابك':'محفوظ على الجهاز ده');
 }
-function fixProfile(p){p.cond=p.cond||{};p.inj=p.inj||{};p.fac=p.fac||{};p.diet=p.diet||{allergy:{}};p.diet.allergy=p.diet.allergy||{};p.dev=p.dev||{};p.logs=p.logs||{};p.vitals=p.vitals||[]}
+function fixProfile(p){p.cond=p.cond||{};p.inj=p.inj||{};p.fac=p.fac||{};p.diet=p.diet||{allergy:{}};p.diet.allergy=p.diet.allergy||{};p.dev=p.dev||{};p.logs=p.logs||{};p.vitals=p.vitals||[];p.swaps=p.swaps||{}}
 const timers={};let chain=Promise.resolve();
 function save(p){clearTimeout(timers[p.id]);setSt('جاري الحفظ…');timers[p.id]=setTimeout(()=>flush(p),600)}
 function trim(p){
   const keys=Object.keys(p.logs).sort();while(keys.length>150)delete p.logs[keys.shift()];
   if(p.vitals.length>500)p.vitals=p.vitals.slice(-500);
+  const sk=Object.keys(p.swaps||{}).sort();while(sk.length>60)delete p.swaps[sk.shift()];
 }
 function flush(p){
   trim(p);
@@ -537,7 +641,41 @@ async function removeProfile(p){
 /* ============ واجهة ============ */
 const app=$('#app');let ros=[];
 let selDay=jsToIdx(new Date().getDay()),foodDay=selDay,libGroup='all',libQ='';
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;if(document.body.classList.contains('has-timer'))d.style.bottom='90px';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+/* ============ مؤقت الراحة ============ */
+const TMR={end:0,iv:null,total:0,ac:null,fired:false,lock:null};
+function audio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;TMR.ac=TMR.ac||new AC();if(TMR.ac.state==='suspended')TMR.ac.resume();return TMR.ac}catch(e){return null}}
+function beep(){
+  const ac=audio();
+  if(ac)[0,.32,.64,1.1].forEach((t,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=k===3?1320:880;o.connect(g);g.connect(ac.destination);const s0=ac.currentTime+t;g.gain.setValueAtTime(.0001,s0);g.gain.exponentialRampToValueAtTime(.5,s0+.02);g.gain.exponentialRampToValueAtTime(.0001,s0+(k===3?.5:.22));o.start(s0);o.stop(s0+.6)});
+  try{navigator.vibrate&&navigator.vibrate([350,120,350,120,600])}catch(e){}
+}
+async function wake(on){try{if(on&&!TMR.lock&&navigator.wakeLock)TMR.lock=await navigator.wakeLock.request('screen');if(!on&&TMR.lock){await TMR.lock.release();TMR.lock=null}}catch(e){}}
+function startRest(sec,label){
+  audio();/* لازم الصوت يتفتح مع ضغطة المستخدم عشان يرن بعدين */
+  TMR.total=sec;TMR.end=Date.now()+sec*1000;TMR.label=label||'';TMR.fired=false;
+  clearInterval(TMR.iv);TMR.iv=setInterval(tickRest,250);wake(true);tickRest();
+}
+function stopRest(){clearInterval(TMR.iv);TMR.iv=null;const el=$('#timer');if(el)el.remove();document.body.classList.remove('has-timer');wake(false)}
+function tickRest(){
+  let el=$('#timer');
+  if(!el){
+    el=document.createElement('div');el.id='timer';el.className='timer';el.setAttribute('role','timer');
+    el.innerHTML='<i class="tb"></i><span class="tt"></span><span class="tl"></span><button data-t="-15" aria-label="نقّص 15 ثانية">−15</button><button data-t="15" aria-label="زوّد 15 ثانية">+15</button><button data-t="x" aria-label="قفل المؤقت">✕</button>';
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='x'){stopRest();return}TMR.end+=+b.dataset.t*1000;if(TMR.end>Date.now()){TMR.fired=false;el.classList.remove('end')}tickRest()};
+    document.body.appendChild(el);
+  }
+  document.body.classList.add('has-timer');
+  const left=Math.ceil((TMR.end-Date.now())/1000);
+  const sh=Math.max(0,left);
+  el.querySelector('.tt').textContent=Math.floor(sh/60)+':'+pad(sh%60);
+  el.querySelector('.tb').style.width=(TMR.total?Math.max(0,Math.min(100,(1-sh/TMR.total)*100)):100)+'%';
+  if(left<=0){
+    if(!TMR.fired){TMR.fired=true;beep();el.classList.add('end');el.querySelector('.tl').textContent='خلصت الراحة. يلا المجموعة الجاية'}
+    if(left<-20)stopRest();
+  }else el.querySelector('.tl').textContent='راحة'+(TMR.label?' · '+TMR.label:'');
+}
+document.addEventListener('visibilitychange',()=>{if(TMR.iv&&!document.hidden){tickRest();wake(true)}});
 function modal(html,onOk){
   const L=$('#layer');L.innerHTML=`<div class="modal"><div class="card">${html}<div class="row" style="margin-top:14px"><button class="btn warn" id="mok">تأكيد</button><button class="btn ghost" id="mno">إلغاء</button></div></div></div>`;
   $('#mno').onclick=()=>L.innerHTML='';$('#mok').onclick=()=>{L.innerHTML='';onOk()};$('#mok').focus();
@@ -553,21 +691,28 @@ $('#who').addEventListener('change',e=>{
 });
 function route(){return (location.hash||'#today').slice(1)}
 function render(force){
-  ros.forEach(r=>r.disconnect());ros=[];
+  ros.forEach(r=>r.disconnect());ros=[];if(typeof stopLive==='function')stopLive();
   renderWho();
   let r=route();
   if(!S.cur||force==='new'){r='profile'}
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r));
-  const v={today:vToday,week:vWeek,food:vFood,library:vLib,vitals:vVitals,profile:vProfile}[r]||vToday;
+  const v={today:vToday,week:vWeek,progress:vProgress,food:vFood,library:vLib,vitals:vVitals,profile:vProfile}[r]||vToday;
   v(force==='new');
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',()=>render());
 
 function exName(id){return EX[id]?EX[id].name:id}
-function lastLift(p,id,before){
+/* المجموعات المسجلة لتمرين في يوم (بيقرا الشكل القديم: وزن وعدّات واحدة) */
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));return isNaN(n)?null:n};
+function exSets(e){
+  if(!e)return [];
+  if(Array.isArray(e.sets))return e.sets.filter(x=>x&&(x.w!==''&&x.w!=null||x.r!==''&&x.r!=null));
+  return e.w?[{w:e.w,r:e.r,done:e.done}]:[];
+}
+function lastSets(p,id,before){
   const ks=Object.keys(p.logs).filter(k=>k<before).sort().reverse();
-  for(const k of ks){const l=p.logs[k]?.ex?.[id];if(l&&l.w)return l}
+  for(const k of ks){const s=exSets(p.logs[k]?.ex?.[id]).filter(x=>num(x.w)!=null);if(s.length)return {date:k,sets:s}}
   return null;
 }
 function stripHTML(d){
@@ -595,12 +740,21 @@ function dayView(p,d,date,isToday){
     h+=`<div class="card"><div class="sec"><span class="dot" style="background:${COL.warm}"></span><h2>الإحماء · ${d.warm.min} د</h2></div><ol class="steps">${d.warm.items.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
     h+=`<div class="card"><div class="sec"><span class="dot" style="background:${COL.lift}"></span><h2>الحديد · حوالي ${d.liftMin} د</h2></div><p class="mute sm" style="margin-top:-4px">اضغط على اسم التمرين عشان تشوف شرحه. سجّل الوزن والعدّات، والمرة الجاية هتلاقي آخر وزن قدامك.</p>`;
     d.lifts.forEach(l=>{
-      const L=log.ex?.[l.id]||{};const prev=lastLift(p,l.id,dk);
+      const L=log.ex?.[l.id]||{};const prev=lastSets(p,l.id,dk);
+      const cur=Array.isArray(L.sets)?L.sets:(L.w?[{w:L.w,r:L.r,done:L.done}]:[]);
+      const n=Math.max(l.sets,cur.length);
+      const partner=l.ss||l.ssWith;
+      const prevTxt=prev?prev.sets.map(x=>esc(x.w)+(x.r?'×'+esc(x.r):'')).join('، '):'';
+      let rows='';
+      for(let k=0;k<n;k++){
+        const c=cur[k]||{},pv=prev?.sets[k]||prev?.sets[prev.sets.length-1];
+        rows+=`<div class="set${c.done?' done':''}"><span class="sn">${k+1}</span><input type="text" inputmode="decimal" data-sw="${l.id}|${k}" value="${esc(c.w??'')}" placeholder="${pv?esc(pv.w)+' كجم':'كجم'}" aria-label="وزن المجموعة ${k+1}"><input type="text" inputmode="numeric" data-sr="${l.id}|${k}" value="${esc(c.r??'')}" placeholder="${pv&&pv.r?esc(pv.r)+' عدّة':'عدّات'}" aria-label="عدّات المجموعة ${k+1}"><button class="sd" data-sd="${l.id}|${k}" aria-pressed="${c.done?'true':'false'}" aria-label="خلصت المجموعة ${k+1}">✓</button></div>`;
+      }
       h+=`<div class="lift"><input type="checkbox" class="chk" data-ex="${l.id}" ${L.done?'checked':''} aria-label="خلصت ${esc(exName(l.id))}">
-      <div><button class="nm" data-open="${l.id}">${esc(exName(l.id))}</button><div class="meta">${l.sets} مجموعات × ${l.reps} عدّة · راحة ${l.rest}${prev?` · آخر مرة: ${esc(prev.w)} كجم × ${esc(prev.r||'')}`:''}</div></div>
-      <div class="logs"><label>الوزن <input inputmode="decimal" data-w="${l.id}" value="${esc(L.w||'')}" placeholder="كجم"></label><label>العدّات <input inputmode="numeric" data-r="${l.id}" value="${esc(L.r||'')}" placeholder="مثلاً 10"></label></div></div>`;
+      <div><button class="nm" data-open="${l.id}">${esc(exName(l.id))}</button>${l.tag?`<span class="ss">${l.tag}</span>`:''}<div class="meta">${l.sets} مجموعات × ${l.reps} عدّة · راحة ${l.rest}${partner?` · سوبر سيت مع ${esc(exName(partner))}: مجموعة من ده ومجموعة من ده، والراحة بعد الاتنين`:''}${prev?` · آخر مرة: ${prevTxt}`:''}</div></div>
+      <div class="sets">${rows}<div class="row" style="gap:6px"><button class="chip" data-addset="${l.id}">+ مجموعة</button><button class="chip" data-rest="${restSec(l.rest)}" data-rl="${esc(exName(l.id))}">⏱ راحة ${l.rest}</button></div></div></div>`;
     });
-    h+=`<p class="sm mute" style="margin-bottom:0">التدرج: لما تكمّل الحد الأعلى من العدّات في كل المجموعات، زوّد الوزن 2.5–5%.</p></div>`;
+    h+=`<p class="sm mute" style="margin-bottom:0">سجّل وزن وعدّات كل مجموعة واضغط ✓، ومؤقت الراحة هيشتغل لوحده وهيرنّ ويهزّ لما الراحة تخلص. الرقم الباهت هو اللي عملته آخر مرة. التدرج: لما تكمّل الحد الأعلى من العدّات في كل المجموعات، زوّد الوزن 2.5–5%.</p></div>`;
     if(d.cardio){
       const c=d.cardio;
       const zone=c.hiit?`الجولات السريعة: نبض ${z.hi[0]}–${z.hi[1]}`:`منطقة النبض: ${z.z2[0]}–${z.z2[1]} نبضة/دقيقة`;
@@ -619,7 +773,7 @@ function dayView(p,d,date,isToday){
   const notes=safetyNotes(p);
   h+=`<div class="card"><h2 style="margin-bottom:8px">قواعد الأمان</h2><ul class="notes sm">${['الترتيب: إحماء ← حديد ← كارديو ← مسبح ← حرارة/برودة.','ممنوع الساونا أو الجاكوزي بعد أكل تقيل أو وأنت عطشان.','دوخة، ألم صدر، أو ضربات قلب غير منتظمة يعني توقف فوراً.',...notes].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
   const t=targets(p);
-  const ms=dayMeals(p,d.i);
+  const ms=dayMeals(p,d.i,date);
   h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2>أكل اليوم</h2><a href="#food" class="sm" id="toFood" style="color:var(--pet)">التفاصيل والكميات</a></div>
   <ul class="notes">${ms.map(m=>`<li><b>${m.label}</b> <span class="mute sm">${m.time}</span><br>${esc(m.meal.name)} <span class="mute sm">· ${m.sc.K} سعر · ${m.sc.P} جم بروتين</span></li>`).join('')}</ul>
   <div class="stats"><div class="stat"><div class="v">${t.kcal}</div><div class="l">سعر حراري هدف</div></div><div class="stat"><div class="v">${t.prot} جم</div><div class="l">بروتين</div></div><div class="stat"><div class="v">${t.water} لتر</div><div class="l">مية${d.type==='train'?' + نص لتر لكل جلسة حرارة':''}</div></div></div></div>`;
@@ -630,7 +784,32 @@ function dayView(p,d,date,isToday){
   $('#toFood').onclick=()=>{foodDay=d.i};
   const L=()=>p.logs[dk]=p.logs[dk]||{ex:{},rec:{}};
   app.querySelectorAll('[data-ex]').forEach(c=>c.onchange=()=>{const l=L();l.ex=l.ex||{};(l.ex[c.dataset.ex]=l.ex[c.dataset.ex]||{}).done=c.checked;save(p)});
-  app.querySelectorAll('[data-w],[data-r]').forEach(c=>c.oninput=()=>{const l=L();l.ex=l.ex||{};const id=c.dataset.w||c.dataset.r;const o=l.ex[id]=l.ex[id]||{};o[c.dataset.w?'w':'r']=c.value.trim();save(p)});
+  const exO=id=>{const l=L();l.ex=l.ex||{};const o=l.ex[id]=l.ex[id]||{};if(!Array.isArray(o.sets)){o.sets=o.w?[{w:o.w,r:o.r,done:!!o.done}]:[];delete o.w;delete o.r}return o};
+  const setO=(id,k)=>{const o=exO(id);while(o.sets.length<=k)o.sets.push({w:'',r:'',done:false});return o.sets[k]};
+  app.querySelectorAll('[data-sw],[data-sr]').forEach(c=>c.oninput=()=>{const [id,k]=(c.dataset.sw||c.dataset.sr).split('|');setO(id,+k)[c.dataset.sw?'w':'r']=c.value.trim();save(p)});
+  app.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{
+    const [id,k0]=b.dataset.sd.split('|');const k=+k0;const st=setO(id,k);const row=b.closest('.set');
+    const wI=row.querySelector('[data-sw]'),rI=row.querySelector('[data-sr]');
+    st.done=!st.done;
+    if(st.done){
+      /* لو سايب الخانات فاضية، بناخد رقم آخر مرة */
+      if(!wI.value&&wI.placeholder.match(/[\d.]+/)){wI.value=wI.placeholder.match(/[\d.]+/)[0];st.w=wI.value}
+      if(!rI.value&&rI.placeholder.match(/\d+/)){rI.value=rI.placeholder.match(/\d+/)[0];st.r=rI.value}
+    }
+    row.classList.toggle('done',st.done);b.setAttribute('aria-pressed',st.done);
+    const lf=d.lifts.find(x=>x.id===id);const o=exO(id);
+    const all=o.sets.length>=lf.sets&&o.sets.slice(0,lf.sets).every(x=>x.done);
+    if(all!==!!o.done){o.done=all;const ck=app.querySelector(`[data-ex="${id}"]`);if(ck)ck.checked=all}
+    save(p);
+    if(!st.done)return;
+    const pb=Object.keys(p.logs).filter(x=>x<dk).reduce((m,x)=>Math.max(m,...exSets(p.logs[x]?.ex?.[id]).map(y=>num(y.w)||0)),0);
+    if(pb>0&&num(st.w)>pb)setTimeout(()=>toast('رقم قياسي جديد في '+exName(id)+': '+st.w+' كجم'),2700);
+    if(lf.ss){toast('روح على '+exName(lf.ss)+' من غير راحة');return}
+    if(all&&!lf.ssWith){toast('خلصت '+exName(id)+'. ارتاح وروح للي بعده');startRest(Math.min(restSec(lf.rest),120),'قبل التمرين الجاي');return}
+    startRest(restSec(lf.rest),lf.ssWith?'بعد سوبر سيت '+lf.tag[0]:exName(id)+' · المجموعة '+(k+2));
+  });
+  app.querySelectorAll('[data-addset]').forEach(b=>b.onclick=()=>{const o=exO(b.dataset.addset);const lf=d.lifts.find(x=>x.id===b.dataset.addset);while(o.sets.length<lf.sets)o.sets.push({w:'',r:'',done:false});o.sets.push({w:'',r:'',done:false});save(p);const y=scrollY;render();scrollTo(0,y)});
+  app.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>startRest(+b.dataset.rest,b.dataset.rl));
   app.querySelectorAll('[data-rec]').forEach(c=>c.onchange=()=>{const l=L();l.rec=l.rec||{};l.rec[c.dataset.rec]=c.checked;save(p)});
   app.querySelectorAll('[data-cardio]').forEach(c=>c.onchange=()=>{L().cardio=c.checked;save(p)});
   bindOpen();
@@ -672,7 +851,8 @@ function vWeek(){
 
 function vFood(){
   const p=S.cur;const t=targets(p);
-  const ms=dayMeals(p,foodDay);
+  const fdate=weekDate(foodDay),fk=dkey(fdate);
+  const ms=dayMeals(p,foodDay,fdate);
   const tot=ms.reduce((a,m)=>({K:a.K+m.sc.K,P:a.P+m.sc.P,C:a.C+m.sc.C,F:a.F+m.sc.F}),{K:0,P:0,C:0,F:0});
   let h=`<section class="hero"><div class="when">${GOALS[p.goal]} · ${{eg:'أكل مصري',gulf:'أكل خليجي',mix:'متنوع'}[p.diet.cuisine]}${p.diet.fast==='168'?' · صيام متقطع 16:8':''}</div><h1>نظام الأكل</h1>
   <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">${t.kcal}</div><div class="l">سعر حراري في اليوم</div></div><div class="stat"><div class="v">${t.prot} جم</div><div class="l">بروتين</div></div><div class="stat"><div class="v">${t.carb} جم</div><div class="l">نشويات</div></div><div class="stat"><div class="v">${t.fat} جم</div><div class="l">دهون</div></div><div class="stat"><div class="v">${t.water} لتر</div><div class="l">مية أساسية</div></div></div>
@@ -682,7 +862,8 @@ function vFood(){
     h+=`<div class="card meal"><h3><span>${m.label}: ${esc(m.meal.name)}</span><span class="mute sm">${m.time}</span></h3>
     <table style="margin-top:10px"><thead><tr><th>المكون</th><th class="num">الكمية</th></tr></thead><tbody>${m.sc.rows.map(r=>`<tr><td>${esc(r.name)}</td><td class="num">${esc(r.unit)}</td></tr>`).join('')}</tbody></table>
     <p class="sm" style="margin:10px 0 4px">${esc(m.meal.how)}</p>
-    <div class="chips"><span class="chip">${m.sc.K} سعر</span><span class="chip">بروتين ${m.sc.P}</span><span class="chip">نشويات ${m.sc.C}</span><span class="chip">دهون ${m.sc.F}</span></div></div>`;
+    <div class="chips"><span class="chip">${m.sc.K} سعر</span><span class="chip">بروتين ${m.sc.P}</span><span class="chip">نشويات ${m.sc.C}</span><span class="chip">دهون ${m.sc.F}</span></div>
+    ${m.count>1?`<div class="row" style="margin-top:10px"><button class="btn ghost" data-swap="${m.slot}" style="min-height:40px;padding:6px 14px">↻ بدّل الوجبة</button>${(p.swaps?.[fk]?.[m.slot])?`<button class="chip" data-unswap="${m.slot}">رجّع الأصلية</button>`:''}</div>`:''}</div>`;
   });
   const gap=t.prot-tot.P;
   h+=`<div class="card"><h3>إجمالي اليوم</h3><p style="margin:8px 0">${tot.K} سعر من ${t.kcal} · بروتين ${tot.P} من ${t.prot} جم</p>
@@ -690,6 +871,8 @@ function vFood(){
   <ul class="notes sm"><li>الكميات بالوزن بعد الطبخ. اوزن أول أسبوع لحد ما عينك تتعود.</li><li>قبل التمرين بساعة: موزة أو تمرتين. وبعده خلي فيه وجبة فيها بروتين في خلال ساعتين.</li><li>الخضار والسلطة مفتوحة، والزيت محسوب بالجرام.</li>${p.cond.diab?'<li>السكر: وزّع النشويات بالتساوي ومتسيبش وجبة، ونسّق الكميات مع طبيبك.</li>':''}</ul></div></div>`;
   app.innerHTML=h;
   app.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{foodDay=+b.dataset.fd;vFood()});
+  app.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{p.swaps=p.swaps||{};const o=p.swaps[fk]=p.swaps[fk]||{};o[b.dataset.swap]=(o[b.dataset.swap]||0)+1;save(p);const y=scrollY;vFood();scrollTo(0,y)});
+  app.querySelectorAll('[data-unswap]').forEach(b=>b.onclick=()=>{const o=p.swaps?.[fk];if(o){delete o[b.dataset.unswap];if(!Object.keys(o).length)delete p.swaps[fk]}save(p);const y=scrollY;vFood();scrollTo(0,y)});
 }
 
 function vLib(){
@@ -700,6 +883,69 @@ function vLib(){
   <div class="lib" id="libl">${list.map(e=>exCard(e)).join('')||'<div class="card empty">مفيش نتايج.</div>'}</div>`;
   app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{libGroup=b.dataset.g;vLib()});
   const q=$('#q');q.oninput=()=>{libQ=q.value.trim();const l=Object.values(EX).filter(e=>(libGroup==='all'||e.g===libGroup)&&(!libQ||(e.name+e.muscles).includes(libQ)));$('#libl').innerHTML=l.map(e=>exCard(e)).join('')||'<div class="card empty">مفيش نتايج.</div>'};
+}
+
+/* ============ التقدم ============ */
+const e1rm=(w,r)=>r>0&&r<=15?w*(1+r/30):w;
+const trainedDay=l=>!!l&&(l.cardio||Object.values(l.ex||{}).some(e=>e.done||exSets(e).some(x=>x.done||num(x.w)!=null)));
+function exHistory(p){
+  const H={};
+  for(const k of Object.keys(p.logs).sort()){
+    for(const [id,e] of Object.entries(p.logs[k]?.ex||{})){
+      const ss=exSets(e).map(x=>({w:num(x.w),r:num(x.r)||0})).filter(x=>x.w!=null&&x.w>0);
+      if(!ss.length)continue;
+      const top=ss.reduce((a,b)=>b.w>a.w||(b.w===a.w&&b.r>a.r)?b:a);
+      const best1=Math.max(...ss.map(x=>e1rm(x.w,x.r)));
+      (H[id]=H[id]||[]).push({date:k,sets:ss,top,e1:Math.round(best1*10)/10,vol:ss.reduce((a,x)=>a+x.w*x.r,0)});
+    }
+  }
+  return H;
+}
+let progEx=null;
+function vProgress(){
+  const p=S.cur;const H=exHistory(p);const today=new Date();
+  const wkStart=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-jsToIdx(d.getDay()));
+  const W=[];
+  for(let w=7;w>=0;w--){
+    const st=wkStart(new Date(today.getFullYear(),today.getMonth(),today.getDate()-7*w));
+    let n=0;for(let i=0;i<7;i++){const d=new Date(st.getFullYear(),st.getMonth(),st.getDate()+i);if(trainedDay(p.logs[dkey(d)]))n++}
+    W.push({st,n,cur:w===0});
+  }
+  const plan=+p.days;
+  const past=W.filter(x=>!x.cur);const started=past.findIndex(x=>x.n>0);
+  const counted=started<0?[]:past.slice(started);
+  const adh=counted.length?Math.round(counted.reduce((a,x)=>a+Math.min(x.n,plan),0)/(counted.length*plan)*100):null;
+  let streak=0;for(let k=past.length-1;k>=0;k--){if(past[k].n>=plan)streak++;else break}
+  const ids=Object.keys(H).sort((a,b)=>H[b].length-H[a].length);
+  if(!progEx||!H[progEx])progEx=ids[0]||null;
+  const PR=ids.map(id=>{
+    const h=H[id];const heavy=h.reduce((a,x)=>x.top.w>a.top.w?x:a);const b1=h.reduce((a,x)=>x.e1>a.e1?x:a);
+    const recent=(today-new Date(heavy.date+'T12:00'))/864e5<=14&&h.length>1&&heavy===h[h.length-1];
+    return {id,heavy,b1,first:h[0].top.w,last:h[h.length-1].top.w,n:h.length,recent};
+  });
+  const totalSets=ids.reduce((a,id)=>a+H[id].reduce((b,x)=>b+x.sets.length,0),0);
+  const maxB=Math.max(plan,...W.map(x=>x.n));
+  let h=`<section class="hero"><h1>التقدم</h1><p class="mute" style="margin:8px 0 0">بيتحسب من الأوزان والعدّات اللي بتسجلها في تبويب اليوم.</p>
+  <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">${W[7].n} / ${plan}</div><div class="l">تمارين الأسبوع ده</div></div><div class="stat"><div class="v">${adh==null?'—':adh+'%'}</div><div class="l">الالتزام (آخر ${counted.length||8} أسابيع)</div></div><div class="stat"><div class="v">${streak}</div><div class="l">أسابيع ورا بعض كمّلت فيها برنامجك</div></div><div class="stat"><div class="v">${PR.length}</div><div class="l">تمرين ليه سجل</div></div><div class="stat"><div class="v">${totalSets}</div><div class="l">مجموعة متسجلة</div></div></div></section>
+  <div class="card"><h2>الالتزام الأسبوعي</h2><p class="sm mute">عدد أيام التمرين في كل أسبوع (من السبت). الهدف ${plan} أيام.</p>
+  <div class="bars" role="img" aria-label="عدد أيام التمرين في آخر 8 أسابيع">${W.map(x=>`<div class="b"><span style="color:var(--ink);font-weight:600">${x.n}</span><i class="${x.n===0?'zero':x.n<plan?'low':''}" style="height:${Math.max(3,x.n/maxB*100)}%"></i><span>${x.cur?'الحالي':x.st.getDate()+'/'+(x.st.getMonth()+1)}</span></div>`).join('')}</div>
+  <div class="legend" style="margin-top:8px"><span><b style="background:var(--pet)"></b>كمّلت الهدف</span><span><b style="background:var(--warm)"></b>أقل من الهدف</span></div></div>`;
+  if(!ids.length){
+    h+=`<div class="card empty"><h2>لسه مفيش أوزان متسجلة</h2><p class="mute">افتح تبويب اليوم، واكتب وزن وعدّات كل مجموعة واضغط ✓. بعد كام تمرينة هتلاقي هنا تطور كل تمرين وأرقامك القياسية.</p><a class="btn" href="#today" style="display:inline-flex;align-items:center;text-decoration:none">روح لتمرين النهارده</a></div>`;
+    app.innerHTML=h;return;
+  }
+  const eh=H[progEx];
+  h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2>تطور الوزن</h2><div class="f"><label for="pe" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">التمرين</label><select id="pe" class="inl">${ids.map(id=>`<option value="${id}"${id===progEx?' selected':''}>${esc(exName(id))} (${H[id].length})</option>`).join('')}</select></div></div>
+  <p class="sm mute"><span style="color:var(--pet);font-weight:600">أتقل مجموعة</span> و<span style="color:var(--org);font-weight:600">أقصى وزن متوقع لعدّة واحدة</span> (معادلة Epley، تقديري ومش مطلوب تجربه).</p>
+  <div class="fig" id="c_pe"></div>
+  <div class="scroll" style="margin-top:12px"><table><thead><tr><th>التاريخ</th><th>المجموعات (كجم × عدّة)</th><th class="num">الحجم</th></tr></thead><tbody>${[...eh].reverse().slice(0,6).map(x=>`<tr><td>${esc(fmtD(new Date(x.date+'T12:00')))}</td><td>${x.sets.map(s=>s.w+'×'+s.r).join('، ')}</td><td class="num">${Math.round(x.vol)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2>الأرقام القياسية</h2><div class="scroll"><table class="stack"><thead><tr><th>التمرين</th><th class="num">أتقل وزن</th><th class="num">أقصى متوقع</th><th class="num">التغيير</th></tr></thead><tbody>${PR.map(r=>{const dlt=Math.round((r.last-r.first)*10)/10;return `<tr><td><button class="nm" data-open="${r.id}" style="font-weight:600;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);text-align:start">${esc(exName(r.id))}</button>${r.recent?' <span class="chip org">جديد</span>':''}</td><td class="num">${r.heavy.top.w} × ${r.heavy.top.r} <span class="mute sm">${esc(fmtD(new Date(r.heavy.date+'T12:00')))}</span></td><td class="num">${Math.round(r.b1.e1)}</td><td class="num" style="color:${dlt>0?'var(--ok)':dlt<0?'var(--bad)':'inherit'}">${r.n>1?(dlt>0?'+':'')+dlt+' كجم':'—'}</td></tr>`}).join('')}</tbody></table></div>
+  <p class="sm mute" style="margin-bottom:0">التغيير = أتقل مجموعة في آخر مرة ناقص أول مرة سجّلت فيها التمرين.</p></div>`;
+  app.innerHTML=h;
+  const t=x=>new Date(x.date+'T12:00').getTime();
+  chart($('#c_pe'),[{c:'var(--pet)',pts:eh.map(x=>[t(x),x.top.w])},{c:'var(--org)',pts:eh.map(x=>[t(x),Math.round(x.e1)])}],'');
+  $('#pe').onchange=e=>{progEx=e.target.value;const y=scrollY;vProgress();scrollTo(0,y)};
+  bindOpen();
 }
 
 /* ============ المؤشرات الحيوية ============ */
@@ -736,13 +982,29 @@ function vVitals(){
   const rh=avgRest(p)||latest(p,'hr');const vo2=rh?Math.round(15.3*z.max/rh):null;
   const vo2t=vo2==null?'':(vo2<(p.sex==='m'?35:30)?'أقل من المتوسط':vo2<(p.sex==='m'?45:38)?'متوسط':'كويس');
   const hb=hrvBase(p);const rs=recoveryScore(p);
+  const V=[...p.vitals].sort((a,b)=>a.t<b.t?-1:1);
+  const ser=k=>V.filter(x=>x[k]!=null&&x[k]!=='').map(x=>[new Date(x.t).getTime(),+x[k]]);
+  /* الرسوم اللي فيها أقل من قراءتين مش بتظهر خالص عشان الصفحة ماتطولش على الموبايل */
+  const CH=[
+   {id:'w',t:'الوزن',series:[{c:'var(--pet)',pts:ser('w')}],unit:''},
+   {id:'bp',t:'الضغط <span class="sm mute">(<span style="color:var(--heat)">العالي</span> / <span style="color:var(--aqua)">الواطي</span>)</span>',series:[{c:'var(--heat)',pts:ser('sys')},{c:'var(--aqua)',pts:ser('dia')}],unit:''},
+   {id:'hr',t:'نبض الراحة',series:[{c:'var(--org)',pts:ser('hr')}],unit:''},
+   {id:'bf',t:'نسبة الدهون',series:[{c:'var(--warm)',pts:ser('bf')}],unit:'%'},
+   {id:'hrv',t:'تقلب النبض HRV',series:[{c:'var(--ok)',pts:ser('hrv')}],unit:''},
+   {id:'rr',t:'معدل التنفس',series:[{c:'var(--aqua)',pts:ser('rr')}],unit:''},
+   {id:'hrr',t:'استشفاء القلب بعد دقيقة',series:[{c:'var(--pet)',pts:ser('hrr')}],unit:''}
+  ].filter(c=>c.series[0].pts.length>=2);
+  const hidden=7-CH.length;
+  const chartsHTML=CH.length?`<div class="grid half">${CH.map(c=>`<div class="card"><h3>${c.t}</h3><div class="fig" id="c_${c.id}"></div></div>`).join('')}</div>${hidden?`<p class="sm mute" style="margin-top:-6px">${hidden===7?'':'باقي '}الرسوم هتظهر لما يبقى فيه قراءتين على الأقل من كل نوع.</p>`:''}`:'<div class="card sm mute">الرسوم البيانية هتظهر هنا لما تسجّل قراءتين على الأقل من نفس النوع (وزن، ضغط، نبض…).</div>';
   let h=`<section class="hero"><h1>المؤشرات الحيوية</h1>
   <div class="stats" style="margin-top:14px"><div class="stat"><div class="v">${t.bmi.toFixed(1)}</div><div class="l">مؤشر كتلة الجسم · ${bmiTxt}</div></div><div class="stat"><div class="v">${t.bmr}</div><div class="l">الحرق الأساسي (سعر)</div></div><div class="stat"><div class="v">${z.max}</div><div class="l">أقصى نبض متوقع</div></div><div class="stat"><div class="v">${z.z2[0]}–${z.z2[1]}</div><div class="l">نبض حرق الدهون (المنطقة 2)</div></div><div class="stat"><div class="v">${avgRest(p)??'—'}</div><div class="l">متوسط نبض الراحة</div></div><div class="stat"><div class="v">${vo2??'—'}</div><div class="l">تقدير اللياقة VO₂max${vo2?' · '+vo2t:''}</div></div><div class="stat"><div class="v">${hb?Math.round(hb):'—'}</div><div class="l">متوسط HRV (مللي ث)</div></div><div class="stat"><div class="v" style="color:${rs==null?'inherit':rs>=67?'var(--ok)':rs>=40?'var(--warm)':'var(--bad)'}">${rs??'—'}</div><div class="l">جاهزية النهارده من 100</div></div></div>
   <p class="sm mute" style="margin-bottom:0">${z.karv?'مناطق النبض محسوبة من نبض الراحة بتاعك (معادلة كارفونين).':'سجّل نبض الراحة الصبح وانت صاحي، والمناطق هتبقى أدق.'} مؤشر الكتلة مش دقيق للي عضله كبير، فراقب نسبة الدهون كمان. تقدير VO₂max من نبض الراحة تقريبي جداً (معادلة Uth)، والجاهزية بتتحسب من HRV ونبض الراحة والنوم مقارنة بمتوسطك.</p></section>
   <div class="grid half">
   <div class="card"><h2>القياس بالكاميرا</h2><p class="sm mute">دقته تقريبية: النبض ممكن يفرق ±5–10، والتنفس والـ HRV أقل دقة. مش جهاز طبي.</p>
-   <ol class="steps sm"><li>اضغط "صوّر الفيديو". الموبايل هيفتح الكاميرا الخلفية.</li><li>شغّل الفلاش في وضع الفيديو، وحط طرف صباعك على العدسة والفلاش مع بعض بضغط خفيف.</li><li>صوّر 60 ثانية وانت قاعد وثابت ومن غير ما تتكلم. الأحسن الصبح أول ما تصحى.</li></ol><p class="sm">بيطلعلك: <b>النبض</b>، و<b>معدل التنفس</b>، و<b>تقلب النبض (HRV)</b>، وتنبيه لو النبضات مش منتظمة.</p>
-   <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">صوّر الفيديو أو اختار فيديو<input type="file" id="vid" accept="video/*" capture="environment" hidden></label>
+   <ol class="steps sm"><li>اختار المدة واضغط "ابدأ القياس". المتصفح هيطلب إذن الكاميرا، والفلاش هيشتغل لوحده لو الموبايل بيسمح.</li><li>غطّي الكاميرا الخلفية والفلاش بطرف صباعك بضغط خفيف. القياس بيبدأ لوحده أول ما الصباع يتعرف.</li><li>خليك قاعد وثابت ومن غير ما تتكلم. الأحسن الصبح أول ما تصحى.</li></ol><p class="sm">بيطلعلك: <b>النبض</b>، و<b>معدل التنفس</b>، و<b>تقلب النبض (HRV)</b>، وتنبيه لو النبضات مش منتظمة. التنفس والـ HRV محتاجين 60 ثانية.</p>
+   <div class="chips" role="group" aria-label="مدة القياس" style="margin-bottom:10px">${[20,30,60].map(n=>`<button type="button" class="chip${camSecs===n?' on':''}" data-cs="${n}">${n} ثانية</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="live">ابدأ القياس بالكاميرا</button><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">أو صوّر فيديو / اختار فيديو<input type="file" id="vid" accept="video/*" capture="environment" hidden></label></div>
+   <p class="sm mute" style="margin:8px 0 0">طريقة الفيديو بديل لو الكاميرا المباشرة مش شغالة أو الفلاش مش بيولع (زي سفاري على الآيفون): صوّر بالكاميرا العادية والفلاش شغال.</p>
    <div id="camOut" style="margin-top:14px"></div></div>
   <div class="card"><h2>عدّ النبض يدوياً</h2><p class="sm mute">أدق من الكاميرا: حط صباعين على جنب الرقبة أو الرسغ، واضغط ابدأ، وعدّ النبضات لحد ما العداد يخلص.</p>
    <div class="row"><button class="btn ghost" id="cnt">ابدأ 30 ثانية</button><span class="bpm" id="cntT" style="font-size:40px;color:var(--pet)">30</span></div>
@@ -766,26 +1028,10 @@ function vVitals(){
    ${p.cond.diab?'<div class="f"><label for="v_glu">السكر (مجم/دل)</label><input id="v_glu" inputmode="numeric"></div>':''}
    <div class="f" style="align-self:end"><button class="btn" style="width:100%">حفظ القراءة</button></div>
   </form></div>
-  <div class="grid half">
-   <div class="card"><h3>الوزن</h3><div class="fig" id="c_w"></div></div>
-   <div class="card"><h3>الضغط <span class="sm mute">(<span style="color:var(--heat)">العالي</span> / <span style="color:var(--aqua)">الواطي</span>)</span></h3><div class="fig" id="c_bp"></div></div>
-   <div class="card"><h3>نبض الراحة</h3><div class="fig" id="c_hr"></div></div>
-   <div class="card"><h3>نسبة الدهون</h3><div class="fig" id="c_bf"></div></div>
-   <div class="card"><h3>تقلب النبض HRV</h3><div class="fig" id="c_hrv"></div></div>
-   <div class="card"><h3>معدل التنفس</h3><div class="fig" id="c_rr"></div></div>
-   <div class="card"><h3>استشفاء القلب بعد دقيقة</h3><div class="fig" id="c_hrr"></div></div>
-  </div>
+  ${chartsHTML}
   <div class="card"><h2>السجل</h2><div class="scroll"><table class="stack"><thead><tr><th>الوقت</th><th class="num">نبض</th><th class="num">ضغط</th><th class="num">وزن</th><th class="num">دهون</th><th class="num">أكسجين</th><th class="num">نوم</th><th class="num">تنفس</th><th class="num">HRV</th><th class="num">استشفاء</th><th></th></tr></thead><tbody id="vt"></tbody></table></div></div>`;
   app.innerHTML=h;
-  const V=[...p.vitals].sort((a,b)=>a.t<b.t?-1:1);
-  const ser=k=>V.filter(x=>x[k]!=null&&x[k]!=='').map(x=>[new Date(x.t).getTime(),+x[k]]);
-  chart($('#c_w'),[{c:'var(--pet)',pts:ser('w')}],'');
-  chart($('#c_bp'),[{c:'var(--heat)',pts:ser('sys')},{c:'var(--aqua)',pts:ser('dia')}],'');
-  chart($('#c_hr'),[{c:'var(--org)',pts:ser('hr')}],'');
-  chart($('#c_bf'),[{c:'var(--warm)',pts:ser('bf')}],'%');
-  chart($('#c_hrv'),[{c:'var(--ok)',pts:ser('hrv')}],'');
-  chart($('#c_rr'),[{c:'var(--aqua)',pts:ser('rr')}],'');
-  chart($('#c_hrr'),[{c:'var(--pet)',pts:ser('hrr')}],'');
+  CH.forEach(c=>chart($('#c_'+c.id),c.series,c.unit));
   const rows=[...V].reverse().slice(0,40);
   $('#vt').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x.t.replace('T',' '))}${x.src==='cam'?' <span class="chip">كاميرا</span>':''}</td><td class="num">${esc(x.hr??'')}</td><td class="num">${x.sys?esc(x.sys)+'/'+esc(x.dia??''):''}</td><td class="num">${esc(x.w??'')}</td><td class="num">${esc(x.bf??'')}</td><td class="num">${esc(x.spo2??'')}</td><td class="num">${esc(x.sleep??'')}</td><td class="num">${esc(x.rr??'')}</td><td class="num">${esc(x.hrv??'')}</td><td class="num">${x.hrr!=null?'−'+esc(x.hrr):''}</td><td><button class="chip" data-del="${esc(x.t)}|${esc(x.id||'')}">مسح</button></td></tr>`).join(''):'<tr><td colspan="11" class="mute">لسه مفيش قراءات.</td></tr>';
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const [tt,id]=b.dataset.del.split('|');const i=p.vitals.findIndex(x=>x.t===tt&&(x.id||'')===id);if(i>=0){p.vitals.splice(i,1);save(p);vVitals()}});
@@ -802,7 +1048,68 @@ function vVitals(){
   $('#cnt').onclick=()=>{clearInterval(tm);let s=30;$('#cntT').textContent=s;$('#cnt').textContent='عدّ…';tm=setInterval(()=>{s--;$('#cntT').textContent=s;if(s<=0){clearInterval(tm);$('#cnt').textContent='ابدأ تاني';$('#cntN').focus();toast('خلص الوقت. اكتب العدد')}},1000)};
   $('#cntS').onclick=()=>{const n=parseInt($('#cntN').value);if(!n||n<15||n>110){toast('اكتب عدد النبضات في 30 ثانية');return}p.vitals.push({id:Math.random().toString(36).slice(2,8),t:nowLocal(),hr:n*2,src:'man'});save(p);toast('نبضك '+n*2+' نبضة/دقيقة واتحفظ');vVitals()};
   $('#hrrS').onclick=()=>{const a=parseInt($('#hrrA').value),b=parseInt($('#hrrB').value);if(!a||!b||b>=a+5||a<60){toast('اكتب النبضين صح');return}const d=a-b;p.vitals.push({id:Math.random().toString(36).slice(2,8),t:nowLocal(),hrr:d});save(p);toast('نبضك نزل '+d+' في دقيقة: '+(d>20?'ممتاز':d>=12?'كويس':'أقل من المعتاد'));vVitals()};
-  $('#vid').onchange=e=>{const f=e.target.files[0];if(f)measure(f,p);e.target.value=''};
+  $('#vid').onchange=e=>{const f=e.target.files[0];if(f){stopLive();measure(f,p)}e.target.value=''};
+  app.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{camSecs=+b.dataset.cs;app.querySelectorAll('[data-cs]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#live').onclick=()=>measureLive(p,camSecs);
+}
+/* ============ قياس النبض بالكاميرا لايف ============ */
+let camSecs=60;const LIVE={stream:null,stop:null};
+function stopLive(){if(LIVE.stop)LIVE.stop();LIVE.stop=null}
+async function measureLive(p,secs){
+  stopLive();
+  const out=$('#camOut');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){out.innerHTML='<p class="banner y sm">المتصفح ده مش بيدعم الكاميرا المباشرة. استخدم طريقة الفيديو.</p>';return}
+  out.innerHTML='<p class="sm">بنفتح الكاميرا…</p>';
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:320},height:{ideal:240},frameRate:{ideal:30}}})}
+  catch(e){out.innerHTML=`<p class="banner y sm">${e&&e.name==='NotAllowedError'?'إذن الكاميرا اترفض. اسمح للموقع بالكاميرا من إعدادات المتصفح وجرب تاني، أو استخدم طريقة الفيديو.':'ماقدرناش نفتح الكاميرا. جرب تاني، أو استخدم طريقة الفيديو.'}</p>`;return}
+  const track=stream.getVideoTracks()[0];let torch=false;
+  const setTorch=async on=>{try{await track.applyConstraints({advanced:[{torch:on}]});return true}catch(e){return false}};
+  try{const cap=track.getCapabilities?track.getCapabilities():{};if(cap.torch)torch=await setTorch(true)}catch(e){}
+  if(!torch){await new Promise(r=>setTimeout(r,400));try{const cap=track.getCapabilities?track.getCapabilities():{};if(cap.torch)torch=await setTorch(true)}catch(e){}}
+  out.innerHTML=`<div class="cam"><video id="cv" muted playsinline autoplay></video><div>
+   <div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="bpm" id="lb">--</span> <span class="sm mute">نبضة/دقيقة</span></div><span class="bpm" id="lt" style="font-size:28px;color:var(--pet)">${secs}</span></div>
+   <svg viewBox="0 0 300 50" preserveAspectRatio="none" style="width:100%;height:50px;margin:6px 0"><path id="lw" fill="none" stroke="var(--org)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+   <div class="prog"><i id="cp"></i></div><div class="sm" id="lm" style="margin-top:8px" aria-live="polite">حط صباعك على الكاميرا${torch?' والفلاش':''}…</div>
+   <button class="btn ghost" id="lstop" style="margin-top:10px">إلغاء</button></div></div>
+   ${torch?'':'<p class="banner y sm">الفلاش مش بيشتغل من المتصفح ده. اقعد في نور قوي وغطّي الكاميرا بصباعك، ولو الإشارة ضعيفة استخدم طريقة الفيديو والفلاش شغال.</p>'}`;
+  const v=$('#cv');v.srcObject=stream;try{await v.play()}catch(e){}
+  const c=document.createElement('canvas');c.width=24;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});
+  const sm=[];let t0=null,fOn=0,fLost=0,lastUi=0,lastAn=0,done=false,cbId=null;
+  const isFinger=(r,g)=>r>(torch?80:60)&&r>g*1.6;
+  const finish=async(save)=>{
+    if(done)return;done=true;LIVE.stop=null;
+    try{if(cbId&&v.cancelVideoFrameCallback)v.cancelVideoFrameCallback(cbId)}catch(e){}
+    if(torch)await setTorch(false);
+    stream.getTracks().forEach(t=>t.stop());
+    if(!save){out.innerHTML='';return}
+    const r=analyze(sm);showResult(r,p);
+  };
+  LIVE.stop=()=>finish(false);
+  $('#lstop').onclick=()=>finish(false);
+  const frame=now=>{
+    if(done)return;
+    const t=now/1000;
+    try{x.drawImage(v,0,0,24,24)}catch(e){}
+    const d=x.getImageData(0,0,24,24).data;let r=0,g=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1]}const n=d.length/4;r/=n;g/=n;
+    const fing=isFinger(r,g);
+    if(t0==null){
+      if(fing){fOn=fOn||t;if(t-fOn>1.2){t0=t;$('#lm').textContent='بنقيس… خليك ثابت'}}else fOn=0;
+    }else{
+      sm.push([t-t0,r,g]);
+      if(!fing){fLost=fLost||t;if(t-fLost>1.5)$('#lm').textContent='الصباع اتشال أو اتحرك. رجّعه على الكاميرا'}else if(fLost){fLost=0;$('#lm').textContent='بنقيس… خليك ثابت'}
+      const el=t-t0;
+      if(t-lastUi>.2){lastUi=t;$('#lt').textContent=Math.max(0,Math.ceil(secs-el));$('#cp').style.width=Math.min(100,el/secs*100)+'%';
+        const w=sm.slice(-120).map(s=>-s[1]);const mn=Math.min(...w),mx=Math.max(...w);
+        if(w.length>2)$('#lw').setAttribute('d',w.map((y,i)=>(i?'L':'M')+(i/(w.length-1)*300).toFixed(1)+' '+(47-(y-mn)/((mx-mn)||1)*44).toFixed(1)).join(' '))}
+      if(el>10&&t-lastAn>3){lastAn=t;const a=analyze(sm.slice(-30*15));if(!a.err&&a.q!=='ضعيفة')$('#lb').textContent=a.bpm}
+      if(el>=secs){finish(true);return}
+    }
+    schedule();
+  };
+  const schedule=()=>{if('requestVideoFrameCallback' in v)cbId=v.requestVideoFrameCallback(now=>frame(now));else requestAnimationFrame(frame)};
+  schedule();
+  setTimeout(()=>{if(!done&&t0==null){$('#lm').textContent='لسه مش شايفين الصباع. غطّي العدسة'+(torch?' والفلاش':'')+' كويس'}},6000);
 }
 async function measure(file,p){
   const out=$('#camOut');
@@ -841,11 +1148,14 @@ function analyze(sm){
   const acfPeak=(z,lo,hi)=>{const n=z.length;const A=[];for(let l=lo-1;l<=hi+1;l++){let s=0;for(let i=0;i<n-l;i++)s+=z[i]*z[i+l];A[l]=s/(n-l)}let best=0,bl=0;for(let l=lo;l<=hi;l++){if(A[l]>A[l-1]&&A[l]>=A[l+1]&&A[l]>best){best=A[l];bl=l}}if(!bl)return null;const a=A[bl-1],b=A[bl],c=A[bl+1];const off=(a-c)/(2*(a-2*b+c)||1);return {lag:bl+(Math.abs(off)<1?off:0),r:best}};
   const tr=cma(y,fs);
   const z=norm(cma(y.map((v,i)=>v-tr[i]),5));
-  const P=acfPeak(z,Math.floor(fs*60/180),Math.ceil(fs*60/40));
+  const P0=acfPeak(z,Math.floor(fs*60/180),Math.ceil(fs*60/40));
+  /* مع عدم الانتظام الارتباط الذاتي ممكن مايلاقيش ذروة، فنكمل بعدّ النبضات واحدة واحدة */
+  const P=P0||(finger?{lag:fs*60/75,r:0}:null);
   if(!P)return {err:'الإشارة ضعيفة. اضغط بصباعك بخفة وغطي العدسة والفلاش كويس.',finger};
-  const bpm1=60*fs/P.lag;
+  let bpm1=60*fs/P.lag;
+  const motion=sm.filter(s=>!(s[1]>80&&s[1]>s[2]*1.6)).length/sm.length;
   /* النبضات واحدة واحدة */
-  const half=Math.max(3,Math.floor(P.lag*.45));const pk=[];
+  const half=Math.max(3,Math.floor(P.lag*.3));const pk=[];
   for(let i=1;i<N-1;i++){
     if(z[i]<=0||z[i]<z[i-1]||z[i]<z[i+1])continue;
     let mx=true;for(let k=Math.max(0,i-half);k<=Math.min(N-1,i+half);k++)if(z[k]>z[i]){mx=false;break}
@@ -868,8 +1178,18 @@ function analyze(sm){
     if(n>=12)rmssd=Math.round(Math.sqrt(s/n));
     const m=kept.reduce((a,b)=>a+b,0)/kept.length;sdnn=Math.round(Math.sqrt(kept.reduce((a,b)=>a+(b-m)**2,0)/kept.length));
   }
-  const cv=kept.length>5?sdnn/ (kept.reduce((a,b)=>a+b,0)/kept.length):0;
-  const irregular=q==='كويسة'&&ibi.length>=15&&(goodFrac<.8||(sdnn&&cv>.15));
+  /* عدم الانتظام: بيتحسب على كل النبضات المعقولة، مش بس على اللي جودتها كويسة.
+     قبل كده كان مشروط بجودة "كويسة"، والجودة نفسها بتقل لما النبض مش منتظم، فالتنبيه عمره ما كان بيطلع */
+  const vi=ibi.map(v=>v>=300&&v<=2000);
+  const valid=ibi.filter((v,k)=>vi[k]);
+  const vm=valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:0;
+  let sd2=0,nd=0;for(let k=1;k<ibi.length;k++)if(vi[k]&&vi[k-1]){sd2+=(ibi[k]-ibi[k-1])**2;nd++}
+  const nrmssd=nd&&vm?Math.sqrt(sd2/nd)/vm:0;
+  const outFrac=valid.length?valid.filter(v=>v<=med*.8||v>=med*1.2).length/valid.length:0;
+  const signalOk=finger&&motion<.1&&(P0?P0.r>.12:valid.length>=20);
+  const irregular=signalOk&&valid.length>=15&&(outFrac>=.15||nrmssd>.13);
+  if(irregular&&vm)bpm1=60000/vm;
+  const qOut=irregular&&q==='ضعيفة'?'متوسطة':q;
   /* التنفس: من تموّج خط الإشارة الأساسي ومن تغيّر المسافة بين النبضات */
   let rr=null,rrQ=null;const dur=N/fs;
   if(dur>=20){
@@ -884,7 +1204,7 @@ function analyze(sm){
     if(c.length===2&&Math.abs(c[0].v-c[1].v)<4){rr=Math.round((c[0].v+c[1].v)/2);rrQ='كويسة'}
     else if(c.length){const b=c.sort((a,b)=>b.r-a.r)[0];rr=Math.round(b.v);rrQ=b.r>.4?'متوسطة':'ضعيفة'}
   }
-  return {bpm:Math.round(bpm1),q,wave:z.slice(-fs*8),finger,rmssd,sdnn,rr,rrQ,irregular,dur:Math.round(dur),beats:pk.length};
+  return {bpm:Math.round(bpm1),q:qOut,motion:motion>=.1,irrStats:{outFrac:+outFrac.toFixed(2),nrmssd:+nrmssd.toFixed(3)},wave:z.slice(-fs*8),finger,rmssd,sdnn,rr,rrQ,irregular,dur:Math.round(dur),beats:pk.length};
 }
 function hrvBase(p){const v=(p.vitals||[]).filter(x=>x.hrv&&x.t.slice(0,10)!==dkey(new Date())).slice(-14).map(x=>Math.log(+x.hrv));return v.length>=3?Math.exp(v.reduce((a,b)=>a+b,0)/v.length):null}
 function recoveryScore(p){
@@ -910,6 +1230,7 @@ function showResult(r,p){
    <div class="stat"><div class="v">${r.rmssd??'—'}${r.rmssd!=null?' <span style="font-size:14px">مللي ث</span>':''}</div><div class="l">تقلب النبض HRV (RMSSD) · ${esc(hrvTxt)}</div></div>
    <div class="stat"><div class="v">${r.sdnn??'—'}</div><div class="l">SDNN (مللي ث)</div></div></div>
   ${r.irregular?'<p class="banner y sm">المسافات بين النبضات متفاوتة أكتر من الطبيعي في القياس ده. غالباً السبب حركة أو ضغط صباع متغير. أعد القياس وأنت ثابت. ولو اتكرر في أكتر من قياس، أو حسيت برفرفة في القلب أو دوخة، اعرضه على طبيب. التطبيق مش بيشخّص.</p>':''}
+  ${r.motion&&!r.irregular?'<p class="banner y sm">الصباع اتحرك أو اتشال من على العدسة جزء من الوقت، فمقدرناش نحكم على انتظام النبض في القياس ده. أعده وأنت ثابت.</p>':''}
   ${r.q==='ضعيفة'?'<p class="banner y sm">الإشارة ضعيفة، والأرقام ممكن تكون غلط. أعد التصوير ومتحركش، أو عدّ يدوي.</p>':''}
   <p class="sm mute">التنفس الطبيعي وقت الراحة 12–20 نفس/دقيقة. الـ HRV بيختلف جداً من شخص للتاني، فالمهم تقارنه بنفسك مش بغيرك، ويتقاس كل يوم الصبح بنفس الطريقة.</p>
   <div class="row" style="margin-top:10px"><button class="btn" id="camSave">احفظ القراءة</button><button class="btn ghost" id="camHrr">استخدمه في اختبار استشفاء القلب</button></div>`;
@@ -918,6 +1239,33 @@ function showResult(r,p){
 }
 
 /* ============ الملف الشخصي ============ */
+/* ============ النسخة الاحتياطية ============ */
+function exportData(){
+  S.profiles.forEach(trim);
+  const data={app:'be-fit',version:2,exported:new Date().toISOString(),profiles:S.profiles,cur:S.cur&&S.cur.id};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const name='be-fit-backup-'+dkey(new Date())+'.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  toast('اتنزّل '+name);
+}
+function importData(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    let d;try{d=JSON.parse(rd.result)}catch(e){toast('الملف ده مش نسخة احتياطية صالحة');return}
+    const list=Array.isArray(d)?d:Array.isArray(d&&d.profiles)?d.profiles:null;
+    const ok=list&&list.filter(x=>x&&typeof x==='object'&&x.id&&x.name&&x.age&&x.goal);
+    if(!ok||!ok.length){toast('مفيش ملفات صالحة في النسخة دي');return}
+    const same=ok.filter(x=>S.profiles.some(y=>y.id===x.id)).length;
+    modal(`<h3>استرجاع ${ok.length} ${ok.length===1?'ملف':'ملفات'}؟</h3><p class="mute">${ok.map(x=>esc(x.name)).join('، ')}${d.exported?'<br>النسخة من '+esc(fmtD(new Date(d.exported))):''}</p>${same?`<p class="sm">${same} منهم موجود بالفعل على الجهاز ده، وهيتبدل بالنسخة اللي في الملف.</p>`:''}`,()=>{
+      for(const x of ok){fixProfile(x);const i=S.profiles.findIndex(y=>y.id===x.id);if(i>=0)S.profiles[i]=x;else S.profiles.push(x)}
+      S.cur=S.profiles.find(y=>y.id===(d.cur||ok[0].id))||S.profiles[0];LS.set('gym-cur',S.cur.id);
+      LS.set('gym-profiles',S.profiles);setSt('محفوظ على الجهاز ده');toast('اترجعت البيانات');location.hash='#today';render();
+    });
+    const b=$('#mok');if(b){b.textContent='استرجاع';b.className='btn'}
+  };
+  rd.readAsText(file);
+}
 function vProfile(isNew){
   const p=(!isNew&&S.cur)?S.cur:null;
   const v=p||{name:'',sex:'m',age:30,h:175,w:80,goal:'fat',level:'beg',days:4,mins:90,cond:{},inj:{},fac:{cardio:1,pool:1,sauna:1,steam:1,jacuzzi:1,cold:1},diet:{cuisine:'eg',type:'all',allergy:{},fast:'no',budget:'mid'},dev:{}};
@@ -940,12 +1288,22 @@ function vProfile(isNew){
    <div class="f"><label for="p_cu">نوع الأكل</label>${sel('p_cu',[['eg','مصري'],['gulf','خليجي'],['mix','متنوع']],v.diet.cuisine)}</div>
    <div class="f"><label for="p_dt">النظام</label>${sel('p_dt',[['all','بياكل كل حاجة'],['nored','بدون لحمة حمرا'],['veg','نباتي (بيض وألبان مسموح)']],v.diet.type)}</div>
    <div class="f"><label for="p_fast">الصيام المتقطع</label>${sel('p_fast',[['no','لا'],['168','16:8 (أكل من 12 لـ 8)']],v.diet.fast)}</div>
-   <div class="f"><label for="p_bud">الميزانية</label>${sel('p_bud',[['mid','عادية'],['low','اقتصادية']],v.diet.budget)}</div>
+   <div class="f"><label for="p_bud">الميزانية</label>${sel('p_bud',[['low','اقتصادية'],['mid','عادية'],['high','مرتاحة (سلمون، ستيك، جمبري)']],v.diet.budget)}</div>
    <fieldset class="wide"><legend>حساسية من أكل (اختياري)</legend>${cb('al',[['dairy','ألبان'],['egg','بيض'],['gluten','قمح/جلوتين'],['nuts','مكسرات وفول سوداني'],['fish','سمك']],v.diet.allergy)}</fieldset>
    <fieldset class="wide"><legend>أجهزة القياس اللي عندك (اختياري)</legend>${cb('dev',[['watch','ساعة ذكية'],['bp','جهاز ضغط'],['scale','ميزان دهون']],v.dev)}</fieldset>
   </div><p class="sm mute">البرنامج ده إرشادي ومش بديل عن الطبيب. لو عندك حالة صحية، اعرضه على دكتورك الأول.</p>
   <div class="row"><button class="btn">${p?'حفظ التعديلات':'اعمل البرنامج'}</button>${p?'<button type="button" class="btn ghost" id="newP">+ شخص جديد</button><button type="button" class="btn ghost" id="delP" style="color:var(--bad);border-color:var(--bad)">مسح الملف</button>':(S.profiles.length?'<button type="button" class="btn ghost" id="cancelP">رجوع</button>':'')}</div></form>`;
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  h+=`<div class="grid half" style="margin-top:16px">
+  <div class="card"><h2>نسخة احتياطية</h2><p class="sm mute">بياناتك متخزنة على المتصفح ده بس. نزّل نسخة (ملف JSON) كل فترة، وتقدر ترجعها على نفس الجهاز أو تنقلها لموبايل تاني.</p>
+   <div class="row"><button type="button" class="btn" id="bkExp"${S.profiles.length?'':' disabled'}>نزّل نسخة احتياطية</button><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">استرجاع من ملف<input type="file" id="bkImp" accept="application/json,.json" hidden></label></div>
+   <p class="sm mute" style="margin-bottom:0">${S.profiles.length} ${S.profiles.length===1?'ملف':'ملفات'} · ${S.profiles.reduce((a,x)=>a+Object.keys(x.logs||{}).length,0)} يوم متسجل · ${S.profiles.reduce((a,x)=>a+(x.vitals||[]).length,0)} قراءة</p></div>
+  <div class="card"><h2>ثبّته كتطبيق</h2>${standalone?'<p class="sm">التطبيق متثبت وشغال من الشاشة الرئيسية، وبيفتح من غير نت.</p>':`<p class="sm mute">يتحط على الشاشة الرئيسية زي أي تطبيق، ويفتح من غير نت جوه الجيم.</p>${ios?'<p class="sm">على الآيفون: افتح الصفحة في Safari ← زرار المشاركة ⬆︎ ← <b>إضافة إلى الشاشة الرئيسية</b>.</p>':''}<button type="button" class="btn" id="instB"${window.__bip?'':' hidden'}>ثبّت التطبيق</button>${!ios&&!window.__bip?'<p class="sm">لو الزرار مش ظاهر: من قايمة المتصفح (⋮) اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</p>':''}`}</div></div>`;
   app.innerHTML=h;
+  if($('#instB'))$('#instB').onclick=async()=>{const e=window.__bip;if(!e)return;e.prompt();const r=await e.userChoice.catch(()=>null);window.__bip=null;$('#instB').hidden=true;if(r&&r.outcome==='accepted')toast('اتثبت')};
+  $('#bkExp').onclick=exportData;
+  $('#bkImp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importData(f)};
   const get=g=>{const o={};app.querySelectorAll(`[data-${g}]`).forEach(c=>{if(c.checked)o[c.dataset[g]]=1});return o};
   $('#pf').onsubmit=e=>{
     e.preventDefault();
@@ -963,6 +1321,8 @@ function vProfile(isNew){
   if($('#delP'))$('#delP').onclick=()=>modal(`<h3>مسح ملف ${esc(p.name)}؟</h3><p class="mute">هيتمسح البرنامج وكل السجلات والقراءات، ومفيش رجوع.</p>`,async()=>{await removeProfile(p);toast('اتمسح');location.hash=S.cur?'#today':'#profile';render()});
 }
 
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;const b=$('#instB');if(b)b.hidden=false});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claudeusercontent|claude\.ai/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});
 initStore().then(()=>render());
 }
 </script>
